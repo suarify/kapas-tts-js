@@ -280,6 +280,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 .space-mascot::before { inset: -4px !important; border-width: 1px !important; box-shadow: none !important; }
 .space-mascot::after { bottom: -2px !important; border-width: 1px !important; box-shadow: none !important; }
 
+
+.green-co2-win { margin: 1rem 0; padding: 1rem; border: 1.5px solid #3A7D5C; border-radius: .85rem; background: #E6F3EC; }
+.green-co2-win strong { display: block; color: #235C41; font-size: 1.05rem; margin-bottom: .35rem; }
+.green-co2-win span { display: block; font-size: .9rem; line-height: 1.45; }
+
 /* Green report card */
 .green-report-card { margin: 2rem 0 0; padding: 1.25rem; border: 1.5px solid #1E1D1B; border-radius: 1rem; background: rgba(250, 248, 245, 0.94); color: #1E1D1B; }
 .green-report-eyebrow { margin: 0 0 .35rem; font: 600 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; color: #3A7D5C; }
@@ -641,6 +646,11 @@ r.<span class="text-code-text">save</span>(<span class="text-pandan-tint">&#39;s
         <p class="green-report-eyebrow">Self-reported · not certified ESG</p>
         <h2 id="green-report-title">Kapas TTS green report card</h2>
         <p class="green-report-note">Green Web Foundation hosting check + CO2.js-ready footprint. Kapas runs on-device; this page is not zero-carbon.</p>
+
+        <div class="green-co2-win">
+          <strong>CO₂ win + small footprint</strong>
+          <span>Kapas keeps the footprint small: <b>550,383 B</b> int8 weights, <b>~953 KB</b> measured cold transfer, <b>on-device synthesis</b>. Smaller downloads can reduce estimated CO₂e; a real CO₂ win needs CO2.js against a baseline, not just small size.</span>
+        </div>
         <div class="green-report-grid">
           <div><span>Model</span><strong>Kapas 513,131 parameters</strong></div>
           <div><span>Weights</span><strong>550,383 B int8</strong></div>
