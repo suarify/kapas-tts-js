@@ -1,0 +1,55 @@
+# @suarify/kapas-tts
+
+Browser-native Bahasa Melayu text-to-speech. One trained 513k-parameter neural voice, a palette of voice styles, WebAssembly, **no server and no API key**.
+
+## Install
+
+```sh
+npm install @suarify/kapas-tts
+```
+
+## Usage
+
+```js
+import { KapasTTS, playAudio } from '@suarify/kapas-tts';
+
+const tts = await KapasTTS.load();
+const result = await tts.synthesize('Selamat pagi, apa khabar?', { preset: 'katijah' });
+playAudio(result);
+```
+
+### Voice styles
+
+| Preset | Character |
+|---|---|
+| `katijah` | original trained voice |
+| `kamarul` | deeper, warmer male-leaning voice |
+| `aina` | brighter, slightly higher |
+| `hakim` | deeper and darker |
+| `manja` | higher, playful/child-like |
+| `radio` | band-limited "radio" sound |
+
+```js
+const r = await tts.synthesize('Apa khabar?', { preset: 'kamarul' });
+```
+
+You can also pass raw DSP controls: `pitch` (semitones), `brightness`, `bass`, `lowpassHz`, `highpassHz`.
+
+`VOICE_PRESETS` and `KNOWN_VOICES` are exported for building pickers.
+
+### API
+- `KapasTTS.load({ assetBase })` — loads the runtime once.
+- `tts.synthesize(text, options)` — resolves with `{ samples, sampleRate, phonemeCount, elapsedMs, preset, wav() }`.
+- `tts.loadVoice(key, { voiceBase })` — prefetch/cache weights.
+- `playAudio(result, { rate })` — WebAudio playback.
+
+Self-host `dist/` and `voice/` and point `assetBase` / `voiceFilesBase` at them.
+
+## Links
+- Live demo: https://suarify.github.io/kapas-tts-js/
+- Hugging Face Space: https://huggingface.co/spaces/Suarify/kapas-tts
+- Models: [katijah](https://huggingface.co/Suarify/kapas-katijah-0.1), [kamarul](https://huggingface.co/Suarify/kapas-kamarul-0.1)
+- GitHub: https://github.com/suarify/kapas-tts-js
+
+## License
+GPL-3.0-or-later. See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for the bundled WebAssembly runtime.

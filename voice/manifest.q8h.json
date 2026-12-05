@@ -1,0 +1,1367 @@
+{
+  "format": "roota.raw-mixed.v1",
+  "package_name": "ms-tiny",
+  "language": "ms",
+  "voice": "ms-teacher",
+  "created_from": "tools/export_roota_self_contained_package.py",
+  "sample_rate": 22050,
+  "hop_length": 256,
+  "inference": {
+    "duration_length_scale": 1.0,
+    "duration_policy": "round(exp(log_duration) * duration_length_scale)"
+  },
+  "weights_file": "weights.q8h.bin",
+  "components": {
+    "duration": {
+      "checkpoint": "/kaggle/working/artifacts/voices/ms-tiny/duration/duration-student.pt",
+      "config": {
+        "architecture": "duration_conv",
+        "vocab_size": 161,
+        "hidden": 32,
+        "depth": 3,
+        "kernel_size": 5,
+        "max_tokens": 351,
+        "max_duration": 80,
+        "target_duration_scale": 1.0,
+        "pause_preserve_scale": 0.0,
+        "pause_preserve_window": 0,
+        "pause_token_ids": [
+          4,
+          8,
+          10,
+          11,
+          12,
+          13
+        ],
+        "long_preserve_threshold": 0.0,
+        "long_preserve_scale": 0.0,
+        "duration_vocab_size_forced": 161,
+        "duration_oov_id": 0
+      },
+      "parameters": 37252,
+      "tensors": [
+        {
+          "name": "blocks.0.net.0.bias",
+          "shape": [
+            32
+          ],
+          "offset_bytes": 0,
+          "dtype": "float16",
+          "nbytes": 64
+        },
+        {
+          "name": "blocks.0.net.0.weight",
+          "shape": [
+            32,
+            32,
+            5
+          ],
+          "offset_bytes": 64,
+          "dtype": "float16",
+          "nbytes": 10240
+        },
+        {
+          "name": "blocks.0.net.2.bias",
+          "shape": [
+            32
+          ],
+          "offset_bytes": 10304,
+          "dtype": "float16",
+          "nbytes": 64
+        },
+        {
+          "name": "blocks.0.net.2.weight",
+          "shape": [
+            32,
+            32,
+            5
+          ],
+          "offset_bytes": 10368,
+          "dtype": "float16",
+          "nbytes": 10240
+        },
+        {
+          "name": "blocks.0.scale",
+          "shape": [],
+          "offset_bytes": 20608,
+          "dtype": "float16",
+          "nbytes": 2
+        },
+        {
+          "name": "blocks.1.net.0.bias",
+          "shape": [
+            32
+          ],
+          "offset_bytes": 20610,
+          "dtype": "float16",
+          "nbytes": 64
+        },
+        {
+          "name": "blocks.1.net.0.weight",
+          "shape": [
+            32,
+            32,
+            5
+          ],
+          "offset_bytes": 20674,
+          "dtype": "float16",
+          "nbytes": 10240
+        },
+        {
+          "name": "blocks.1.net.2.bias",
+          "shape": [
+            32
+          ],
+          "offset_bytes": 30914,
+          "dtype": "float16",
+          "nbytes": 64
+        },
+        {
+          "name": "blocks.1.net.2.weight",
+          "shape": [
+            32,
+            32,
+            5
+          ],
+          "offset_bytes": 30978,
+          "dtype": "float16",
+          "nbytes": 10240
+        },
+        {
+          "name": "blocks.1.scale",
+          "shape": [],
+          "offset_bytes": 41218,
+          "dtype": "float16",
+          "nbytes": 2
+        },
+        {
+          "name": "blocks.2.net.0.bias",
+          "shape": [
+            32
+          ],
+          "offset_bytes": 41220,
+          "dtype": "float16",
+          "nbytes": 64
+        },
+        {
+          "name": "blocks.2.net.0.weight",
+          "shape": [
+            32,
+            32,
+            5
+          ],
+          "offset_bytes": 41284,
+          "dtype": "float16",
+          "nbytes": 10240
+        },
+        {
+          "name": "blocks.2.net.2.bias",
+          "shape": [
+            32
+          ],
+          "offset_bytes": 51524,
+          "dtype": "float16",
+          "nbytes": 64
+        },
+        {
+          "name": "blocks.2.net.2.weight",
+          "shape": [
+            32,
+            32,
+            5
+          ],
+          "offset_bytes": 51588,
+          "dtype": "float16",
+          "nbytes": 10240
+        },
+        {
+          "name": "blocks.2.scale",
+          "shape": [],
+          "offset_bytes": 61828,
+          "dtype": "float16",
+          "nbytes": 2
+        },
+        {
+          "name": "embedding.weight",
+          "shape": [
+            161,
+            32
+          ],
+          "offset_bytes": 61830,
+          "dtype": "float16",
+          "nbytes": 10304
+        },
+        {
+          "name": "input_proj.bias",
+          "shape": [
+            32
+          ],
+          "offset_bytes": 72134,
+          "dtype": "float16",
+          "nbytes": 64
+        },
+        {
+          "name": "input_proj.weight",
+          "shape": [
+            32,
+            35,
+            1
+          ],
+          "offset_bytes": 72198,
+          "dtype": "float16",
+          "nbytes": 2240
+        },
+        {
+          "name": "output.bias",
+          "shape": [
+            1
+          ],
+          "offset_bytes": 74438,
+          "dtype": "float16",
+          "nbytes": 2
+        },
+        {
+          "name": "output.weight",
+          "shape": [
+            1,
+            32,
+            1
+          ],
+          "offset_bytes": 74440,
+          "dtype": "float16",
+          "nbytes": 64
+        }
+      ]
+    },
+    "acoustic": {
+      "checkpoint": "/kaggle/working/artifacts/voices/ms-tiny/joint/latent-student.pt",
+      "config": {
+        "architecture": "token_context",
+        "vocab_size": 161,
+        "hidden": 48,
+        "depth": 3,
+        "kernel_size": 5,
+        "out_channels": 192,
+        "token_depth": 3
+      },
+      "parameters": 160902,
+      "tensors": [
+        {
+          "name": "embedding.weight",
+          "shape": [
+            161,
+            48
+          ],
+          "offset_bytes": 74504,
+          "dtype": "int8",
+          "scale": 0.030773252952755906,
+          "nbytes": 7728
+        },
+        {
+          "name": "frame_blocks.0.net.0.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 82232,
+          "dtype": "int8",
+          "scale": 0.003466027928149606,
+          "nbytes": 48
+        },
+        {
+          "name": "frame_blocks.0.net.0.weight",
+          "shape": [
+            48,
+            48,
+            5
+          ],
+          "offset_bytes": 82280,
+          "dtype": "int8",
+          "scale": 0.007535679133858267,
+          "nbytes": 11520
+        },
+        {
+          "name": "frame_blocks.0.net.2.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 93800,
+          "dtype": "int8",
+          "scale": 0.0021146038385826773,
+          "nbytes": 48
+        },
+        {
+          "name": "frame_blocks.0.net.2.weight",
+          "shape": [
+            48,
+            48,
+            5
+          ],
+          "offset_bytes": 93848,
+          "dtype": "int8",
+          "scale": 0.007112758366141733,
+          "nbytes": 11520
+        },
+        {
+          "name": "frame_blocks.0.scale",
+          "shape": [],
+          "offset_bytes": 105368,
+          "dtype": "int8",
+          "scale": 0.0007208876722440945,
+          "nbytes": 1
+        },
+        {
+          "name": "frame_blocks.1.net.0.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 105369,
+          "dtype": "int8",
+          "scale": 0.0028720164862204725,
+          "nbytes": 48
+        },
+        {
+          "name": "frame_blocks.1.net.0.weight",
+          "shape": [
+            48,
+            48,
+            5
+          ],
+          "offset_bytes": 105417,
+          "dtype": "int8",
+          "scale": 0.007524144931102362,
+          "nbytes": 11520
+        },
+        {
+          "name": "frame_blocks.1.net.2.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 116937,
+          "dtype": "int8",
+          "scale": 0.0019050658218503938,
+          "nbytes": 48
+        },
+        {
+          "name": "frame_blocks.1.net.2.weight",
+          "shape": [
+            48,
+            48,
+            5
+          ],
+          "offset_bytes": 116985,
+          "dtype": "int8",
+          "scale": 0.007647176427165355,
+          "nbytes": 11520
+        },
+        {
+          "name": "frame_blocks.1.scale",
+          "shape": [],
+          "offset_bytes": 128505,
+          "dtype": "int8",
+          "scale": 0.0007900928887795276,
+          "nbytes": 1
+        },
+        {
+          "name": "frame_blocks.2.net.0.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 128506,
+          "dtype": "int8",
+          "scale": 0.0023106852854330707,
+          "nbytes": 48
+        },
+        {
+          "name": "frame_blocks.2.net.0.weight",
+          "shape": [
+            48,
+            48,
+            5
+          ],
+          "offset_bytes": 128554,
+          "dtype": "int8",
+          "scale": 0.008642962598425197,
+          "nbytes": 11520
+        },
+        {
+          "name": "frame_blocks.2.net.2.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 140074,
+          "dtype": "int8",
+          "scale": 0.0021934208907480315,
+          "nbytes": 48
+        },
+        {
+          "name": "frame_blocks.2.net.2.weight",
+          "shape": [
+            48,
+            48,
+            5
+          ],
+          "offset_bytes": 140122,
+          "dtype": "int8",
+          "scale": 0.007920152559055118,
+          "nbytes": 11520
+        },
+        {
+          "name": "frame_blocks.2.scale",
+          "shape": [],
+          "offset_bytes": 151642,
+          "dtype": "int8",
+          "scale": 0.0009525329109251969,
+          "nbytes": 1
+        },
+        {
+          "name": "frame_input_proj.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 151643,
+          "dtype": "int8",
+          "scale": 0.0027912770669291337,
+          "nbytes": 48
+        },
+        {
+          "name": "frame_input_proj.weight",
+          "shape": [
+            48,
+            51,
+            1
+          ],
+          "offset_bytes": 151691,
+          "dtype": "int8",
+          "scale": 0.0023741234005905513,
+          "nbytes": 2448
+        },
+        {
+          "name": "output.bias",
+          "shape": [
+            192
+          ],
+          "offset_bytes": 154139,
+          "dtype": "int8",
+          "scale": 0.007158895177165355,
+          "nbytes": 192
+        },
+        {
+          "name": "output.weight",
+          "shape": [
+            192,
+            48,
+            1
+          ],
+          "offset_bytes": 154331,
+          "dtype": "int8",
+          "scale": 0.010903666338582677,
+          "nbytes": 9216
+        },
+        {
+          "name": "token_blocks.0.net.0.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 163547,
+          "dtype": "int8",
+          "scale": 0.0024510180856299212,
+          "nbytes": 48
+        },
+        {
+          "name": "token_blocks.0.net.0.weight",
+          "shape": [
+            48,
+            48,
+            5
+          ],
+          "offset_bytes": 163595,
+          "dtype": "int8",
+          "scale": 0.005324956938976378,
+          "nbytes": 11520
+        },
+        {
+          "name": "token_blocks.0.net.2.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 175115,
+          "dtype": "int8",
+          "scale": 0.0013062484621062993,
+          "nbytes": 48
+        },
+        {
+          "name": "token_blocks.0.net.2.weight",
+          "shape": [
+            48,
+            48,
+            5
+          ],
+          "offset_bytes": 175163,
+          "dtype": "int8",
+          "scale": 0.0058247723917322835,
+          "nbytes": 11520
+        },
+        {
+          "name": "token_blocks.0.scale",
+          "shape": [],
+          "offset_bytes": 186683,
+          "dtype": "int8",
+          "scale": 0.000831423781988189,
+          "nbytes": 1
+        },
+        {
+          "name": "token_blocks.1.net.0.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 186684,
+          "dtype": "int8",
+          "scale": 0.0032180425688976377,
+          "nbytes": 48
+        },
+        {
+          "name": "token_blocks.1.net.0.weight",
+          "shape": [
+            48,
+            48,
+            5
+          ],
+          "offset_bytes": 186732,
+          "dtype": "int8",
+          "scale": 0.005728654035433071,
+          "nbytes": 11520
+        },
+        {
+          "name": "token_blocks.1.net.2.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 198252,
+          "dtype": "int8",
+          "scale": 0.0017733836737204725,
+          "nbytes": 48
+        },
+        {
+          "name": "token_blocks.1.net.2.weight",
+          "shape": [
+            48,
+            48,
+            5
+          ],
+          "offset_bytes": 198300,
+          "dtype": "int8",
+          "scale": 0.005970872293307086,
+          "nbytes": 11520
+        },
+        {
+          "name": "token_blocks.1.scale",
+          "shape": [],
+          "offset_bytes": 209820,
+          "dtype": "int8",
+          "scale": 0.0009035125492125984,
+          "nbytes": 1
+        },
+        {
+          "name": "token_blocks.2.net.0.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 209821,
+          "dtype": "int8",
+          "scale": 0.0021780419537401575,
+          "nbytes": 48
+        },
+        {
+          "name": "token_blocks.2.net.0.weight",
+          "shape": [
+            48,
+            48,
+            5
+          ],
+          "offset_bytes": 209869,
+          "dtype": "int8",
+          "scale": 0.005467212106299212,
+          "nbytes": 11520
+        },
+        {
+          "name": "token_blocks.2.net.2.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 221389,
+          "dtype": "int8",
+          "scale": 0.001783956692913386,
+          "nbytes": 48
+        },
+        {
+          "name": "token_blocks.2.net.2.weight",
+          "shape": [
+            48,
+            48,
+            5
+          ],
+          "offset_bytes": 221437,
+          "dtype": "int8",
+          "scale": 0.006047766978346456,
+          "nbytes": 11520
+        },
+        {
+          "name": "token_blocks.2.scale",
+          "shape": [],
+          "offset_bytes": 232957,
+          "dtype": "int8",
+          "scale": 0.0007631797490157481,
+          "nbytes": 1
+        },
+        {
+          "name": "token_input_proj.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 232958,
+          "dtype": "int8",
+          "scale": 0.001716673843503937,
+          "nbytes": 48
+        },
+        {
+          "name": "token_input_proj.weight",
+          "shape": [
+            48,
+            50,
+            1
+          ],
+          "offset_bytes": 233006,
+          "dtype": "int8",
+          "scale": 0.003323772760826772,
+          "nbytes": 2400
+        }
+      ]
+    },
+    "decoder": {
+      "checkpoint": "/kaggle/working/artifacts/voices/ms-tiny/joint/decoder-student.pt",
+      "config": {
+        "in_channels": 192,
+        "source_in_channels": 192,
+        "channels": [
+          96,
+          48,
+          24,
+          12
+        ],
+        "res_layers": 1,
+        "variant": "piperlite",
+        "lrc_code_dim": 40,
+        "lrc_encoder_hidden": 64,
+        "rank_ratio": 0.5,
+        "activation": "leaky_relu",
+        "stage_affine": false,
+        "factorized_pre_rank": 0,
+        "piper_res_factor_rank_ratio": 0.0,
+        "res_bank_scale_mode": "kept",
+        "stage0_branches": [
+          0,
+          1,
+          2
+        ],
+        "stage1_branches": [
+          0,
+          1,
+          2
+        ],
+        "stage2_branches": [
+          0,
+          1,
+          2
+        ],
+        "stage3_branches": [
+          0,
+          1,
+          2
+        ],
+        "fsd_dim": 72,
+        "fsd_blocks": 5,
+        "fsd_film_rank": 12,
+        "fsd_head_rank": 48,
+        "wavehax_channels": 32,
+        "wavehax_blocks": 8,
+        "wavehax_mult_channels": 2,
+        "wavehax_kernel_freq": 7,
+        "wavehax_kernel_time": 7,
+        "wavehax_f0_channel": 80,
+        "wavehax_voiced_channel": 81,
+        "wavehax_sample_rate": 24000,
+        "wavehax_prior_power": 0.1,
+        "wavehax_prior_noise": 0.01,
+        "whx_channels": 32,
+        "whx_hidden": 64,
+        "whx_blocks": 8,
+        "whx_n_fft": 512,
+        "whx_f0_channel": 80,
+        "whx_voiced_channel": 81,
+        "whx_sample_rate": 24000,
+        "hift_width": 224,
+        "hift_gen_channels": 192,
+        "hift_style_dim": 64,
+        "hift_body_blocks": 3,
+        "hift_f0_channel": 80,
+        "hift_voiced_channel": 81,
+        "hift_sample_rate": 24000,
+        "stage_projection_bottlenecks": [],
+        "teacher_init_checkpoint": null,
+        "teacher_init_method": "first",
+        "teacher_init": null,
+        "init_decoder_checkpoint": "/kaggle/working/artifacts/voices/ms-tiny/decoder/decoder-student.pt",
+        "decoder_init": {
+          "checkpoint": "/kaggle/working/artifacts/voices/ms-tiny/decoder/decoder-student.pt",
+          "decoder_parameters": 314977,
+          "matched_config": {
+            "in_channels": 192,
+            "channels": [
+              96,
+              48,
+              24,
+              12
+            ],
+            "res_layers": 1,
+            "variant": "piperlite",
+            "rank_ratio": 0.5,
+            "activation": "leaky_relu",
+            "stage_affine": false,
+            "factorized_pre_rank": 0,
+            "piper_res_factor_rank_ratio": 0.0,
+            "res_bank_scale_mode": "kept",
+            "stage0_branches": [
+              0,
+              1,
+              2
+            ],
+            "stage1_branches": [
+              0,
+              1,
+              2
+            ],
+            "stage2_branches": [
+              0,
+              1,
+              2
+            ],
+            "stage3_branches": [
+              0,
+              1,
+              2
+            ],
+            "fsd_dim": 72,
+            "fsd_blocks": 5,
+            "fsd_film_rank": 12,
+            "fsd_head_rank": 48,
+            "wavehax_channels": 32,
+            "wavehax_blocks": 8,
+            "wavehax_mult_channels": 2,
+            "wavehax_kernel_freq": 7,
+            "wavehax_kernel_time": 7,
+            "wavehax_f0_channel": 80,
+            "wavehax_voiced_channel": 81,
+            "wavehax_sample_rate": 24000,
+            "wavehax_prior_power": 0.1,
+            "wavehax_prior_noise": 0.01,
+            "whx_channels": 32,
+            "whx_hidden": 64,
+            "whx_blocks": 8,
+            "whx_n_fft": 512,
+            "whx_f0_channel": 80,
+            "whx_voiced_channel": 81,
+            "whx_sample_rate": 24000,
+            "hift_width": 224,
+            "hift_gen_channels": 192,
+            "hift_style_dim": 64,
+            "hift_body_blocks": 3,
+            "hift_f0_channel": 80,
+            "hift_voiced_channel": 81,
+            "hift_sample_rate": 24000,
+            "stage_projection_bottlenecks": [],
+            "post_filter_channels": 0,
+            "post_filter_layers": 0,
+            "post_filter_kernel": 9,
+            "post_filter_scale": 0.25,
+            "pre_tanh_repair_channels": 0,
+            "pre_tanh_repair_layers": 0,
+            "pre_tanh_repair_kernel": 7,
+            "pre_tanh_repair_scale": 0.15,
+            "istft_n_fft": 512,
+            "istft_tail_head_rank": 20
+          },
+          "allowed_post_filter_mismatches": [],
+          "allowed_pre_tanh_repair_mismatches": [],
+          "allowed_activation_mismatches": [],
+          "missing_keys": [],
+          "unexpected_keys": []
+        },
+        "post_filter_channels": 0,
+        "post_filter_layers": 0,
+        "post_filter_kernel": 9,
+        "post_filter_scale": 0.25,
+        "pre_tanh_repair_channels": 0,
+        "pre_tanh_repair_layers": 0,
+        "pre_tanh_repair_kernel": 7,
+        "pre_tanh_repair_scale": 0.15,
+        "istft_n_fft": 512,
+        "istft_tail_head_rank": 20,
+        "ap_amplitude_weight": 0.0,
+        "ap_phase_weight": 0.0,
+        "ap_complex_weight": 0.0,
+        "spectral_head_init": "default",
+        "spectral_head_init_scale": 0.001,
+        "ap_amp_init_bias": -6.0,
+        "ap_phase_real_init_bias": 1.0,
+        "spectral_head_init_summary": null,
+        "feature_exact_weight": 0.0,
+        "feature_exact_keys": [
+          "pre",
+          "up0"
+        ],
+        "feature_exact_teacher_init": null,
+        "signature_pack_dir": null,
+        "exact_feature_pack_dir": null,
+        "signature_hint_weight": 0.0,
+        "signature_temporal_weight": 0.0,
+        "signature_phase_weight": 0.0,
+        "signature_phase_bins": 0,
+        "signature_keys": [
+          "stage0_mix",
+          "stage1_mix",
+          "stage2_mix",
+          "pre_tanh",
+          "audio"
+        ],
+        "bottleneck_code_checkpoint": null,
+        "bottleneck_code_weight": 0.0,
+        "bottleneck_code_keys": [],
+        "bottleneck_code_training_only_parameters": 0,
+        "echo_tail_weight": 0.0,
+        "echo_tail_min_ms": 8.0,
+        "echo_tail_max_ms": 40.0,
+        "echo_tail_lags": 9,
+        "echo_tail_margin": 0.02,
+        "paired_acoustic_residual_weight": 0.0,
+        "paired_acoustic_residual_max_scale": 0.25,
+        "lrc_pred_code_mix_prob": 0.0,
+        "lrc_pred_code_checkpoint": null,
+        "lrc_pred_code_residual_prob": 0.0,
+        "lrc_pred_code_residual_max_scale": 0.25,
+        "lrc_pred_code_cache": null
+      },
+      "parameters": 314977,
+      "tensors": [
+        {
+          "name": "post.bias",
+          "shape": [
+            1
+          ],
+          "offset_bytes": 235406,
+          "dtype": "int8",
+          "scale": 5.951077919306717e-06,
+          "nbytes": 1
+        },
+        {
+          "name": "post.weight",
+          "shape": [
+            1,
+            12,
+            7
+          ],
+          "offset_bytes": 235407,
+          "dtype": "int8",
+          "scale": 0.001114011749507874,
+          "nbytes": 84
+        },
+        {
+          "name": "pre.bias",
+          "shape": [
+            96
+          ],
+          "offset_bytes": 235491,
+          "dtype": "int8",
+          "scale": 0.004152312992125985,
+          "nbytes": 96
+        },
+        {
+          "name": "pre.weight",
+          "shape": [
+            96,
+            192,
+            7
+          ],
+          "offset_bytes": 235587,
+          "dtype": "int8",
+          "scale": 0.012802965059055118,
+          "nbytes": 129024
+        },
+        {
+          "name": "res0.0.blocks.0.conv1.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 364611,
+          "dtype": "int8",
+          "scale": 0.003937007874015748,
+          "nbytes": 48
+        },
+        {
+          "name": "res0.0.blocks.0.conv1.weight",
+          "shape": [
+            48,
+            48,
+            3
+          ],
+          "offset_bytes": 364659,
+          "dtype": "int8",
+          "scale": 0.012272391732283465,
+          "nbytes": 6912
+        },
+        {
+          "name": "res0.0.blocks.0.conv2.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 371571,
+          "dtype": "int8",
+          "scale": 0.0021838090551181103,
+          "nbytes": 48
+        },
+        {
+          "name": "res0.0.blocks.0.conv2.weight",
+          "shape": [
+            48,
+            48,
+            3
+          ],
+          "offset_bytes": 371619,
+          "dtype": "int8",
+          "scale": 0.008589136318897638,
+          "nbytes": 6912
+        },
+        {
+          "name": "res0.0.blocks.1.conv1.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 378531,
+          "dtype": "int8",
+          "scale": 0.003790907972440945,
+          "nbytes": 48
+        },
+        {
+          "name": "res0.0.blocks.1.conv1.weight",
+          "shape": [
+            48,
+            48,
+            5
+          ],
+          "offset_bytes": 378579,
+          "dtype": "int8",
+          "scale": 0.006559116633858267,
+          "nbytes": 11520
+        },
+        {
+          "name": "res0.0.blocks.1.conv2.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 390099,
+          "dtype": "int8",
+          "scale": 0.0022087998277559055,
+          "nbytes": 48
+        },
+        {
+          "name": "res0.0.blocks.1.conv2.weight",
+          "shape": [
+            48,
+            48,
+            5
+          ],
+          "offset_bytes": 390147,
+          "dtype": "int8",
+          "scale": 0.008150836614173228,
+          "nbytes": 11520
+        },
+        {
+          "name": "res0.0.blocks.2.conv1.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 401667,
+          "dtype": "int8",
+          "scale": 0.0028412586122047246,
+          "nbytes": 48
+        },
+        {
+          "name": "res0.0.blocks.2.conv1.weight",
+          "shape": [
+            48,
+            48,
+            7
+          ],
+          "offset_bytes": 401715,
+          "dtype": "int8",
+          "scale": 0.010988250492125984,
+          "nbytes": 16128
+        },
+        {
+          "name": "res0.0.blocks.2.conv2.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 417843,
+          "dtype": "int8",
+          "scale": 0.0022933839812992124,
+          "nbytes": 48
+        },
+        {
+          "name": "res0.0.blocks.2.conv2.weight",
+          "shape": [
+            48,
+            48,
+            7
+          ],
+          "offset_bytes": 417891,
+          "dtype": "int8",
+          "scale": 0.017455093503937008,
+          "nbytes": 16128
+        },
+        {
+          "name": "res1.0.blocks.0.conv1.bias",
+          "shape": [
+            24
+          ],
+          "offset_bytes": 434019,
+          "dtype": "int8",
+          "scale": 0.000938595749261811,
+          "nbytes": 24
+        },
+        {
+          "name": "res1.0.blocks.0.conv1.weight",
+          "shape": [
+            24,
+            24,
+            3
+          ],
+          "offset_bytes": 434043,
+          "dtype": "int8",
+          "scale": 0.014194758858267717,
+          "nbytes": 1728
+        },
+        {
+          "name": "res1.0.blocks.0.conv2.bias",
+          "shape": [
+            24
+          ],
+          "offset_bytes": 435771,
+          "dtype": "int8",
+          "scale": 0.0019194835752952757,
+          "nbytes": 24
+        },
+        {
+          "name": "res1.0.blocks.0.conv2.weight",
+          "shape": [
+            24,
+            24,
+            3
+          ],
+          "offset_bytes": 435795,
+          "dtype": "int8",
+          "scale": 0.01696296751968504,
+          "nbytes": 1728
+        },
+        {
+          "name": "res1.0.blocks.1.conv1.bias",
+          "shape": [
+            24
+          ],
+          "offset_bytes": 437523,
+          "dtype": "int8",
+          "scale": 0.001389871432086614,
+          "nbytes": 24
+        },
+        {
+          "name": "res1.0.blocks.1.conv1.weight",
+          "shape": [
+            24,
+            24,
+            5
+          ],
+          "offset_bytes": 437547,
+          "dtype": "int8",
+          "scale": 0.009411909448818898,
+          "nbytes": 2880
+        },
+        {
+          "name": "res1.0.blocks.1.conv2.bias",
+          "shape": [
+            24
+          ],
+          "offset_bytes": 440427,
+          "dtype": "int8",
+          "scale": 0.0018877645177165353,
+          "nbytes": 24
+        },
+        {
+          "name": "res1.0.blocks.1.conv2.weight",
+          "shape": [
+            24,
+            24,
+            5
+          ],
+          "offset_bytes": 440451,
+          "dtype": "int8",
+          "scale": 0.013571911909448819,
+          "nbytes": 2880
+        },
+        {
+          "name": "res1.0.blocks.2.conv1.bias",
+          "shape": [
+            24
+          ],
+          "offset_bytes": 443331,
+          "dtype": "int8",
+          "scale": 0.0011601485605314962,
+          "nbytes": 24
+        },
+        {
+          "name": "res1.0.blocks.2.conv1.weight",
+          "shape": [
+            24,
+            24,
+            7
+          ],
+          "offset_bytes": 443355,
+          "dtype": "int8",
+          "scale": 0.021530511811023622,
+          "nbytes": 4032
+        },
+        {
+          "name": "res1.0.blocks.2.conv2.bias",
+          "shape": [
+            24
+          ],
+          "offset_bytes": 447387,
+          "dtype": "int8",
+          "scale": 0.0018108698326771654,
+          "nbytes": 24
+        },
+        {
+          "name": "res1.0.blocks.2.conv2.weight",
+          "shape": [
+            24,
+            24,
+            7
+          ],
+          "offset_bytes": 447411,
+          "dtype": "int8",
+          "scale": 0.014040969488188976,
+          "nbytes": 4032
+        },
+        {
+          "name": "res2.0.blocks.0.conv1.bias",
+          "shape": [
+            12
+          ],
+          "offset_bytes": 451443,
+          "dtype": "int8",
+          "scale": 0.0011409248892716535,
+          "nbytes": 12
+        },
+        {
+          "name": "res2.0.blocks.0.conv1.weight",
+          "shape": [
+            12,
+            12,
+            3
+          ],
+          "offset_bytes": 451455,
+          "dtype": "int8",
+          "scale": 0.013794906496062992,
+          "nbytes": 432
+        },
+        {
+          "name": "res2.0.blocks.0.conv2.bias",
+          "shape": [
+            12
+          ],
+          "offset_bytes": 451887,
+          "dtype": "int8",
+          "scale": 0.0005180779404527559,
+          "nbytes": 12
+        },
+        {
+          "name": "res2.0.blocks.0.conv2.weight",
+          "shape": [
+            12,
+            12,
+            3
+          ],
+          "offset_bytes": 451899,
+          "dtype": "int8",
+          "scale": 0.017901082677165354,
+          "nbytes": 432
+        },
+        {
+          "name": "res2.0.blocks.1.conv1.bias",
+          "shape": [
+            12
+          ],
+          "offset_bytes": 452331,
+          "dtype": "int8",
+          "scale": 0.00027057317298228347,
+          "nbytes": 12
+        },
+        {
+          "name": "res2.0.blocks.1.conv1.weight",
+          "shape": [
+            12,
+            12,
+            5
+          ],
+          "offset_bytes": 452343,
+          "dtype": "int8",
+          "scale": 0.010388471948818898,
+          "nbytes": 720
+        },
+        {
+          "name": "res2.0.blocks.1.conv2.bias",
+          "shape": [
+            12
+          ],
+          "offset_bytes": 453063,
+          "dtype": "int8",
+          "scale": 0.00034602608267716534,
+          "nbytes": 12
+        },
+        {
+          "name": "res2.0.blocks.1.conv2.weight",
+          "shape": [
+            12,
+            12,
+            5
+          ],
+          "offset_bytes": 453075,
+          "dtype": "int8",
+          "scale": 0.009719488188976378,
+          "nbytes": 720
+        },
+        {
+          "name": "res2.0.blocks.2.conv1.bias",
+          "shape": [
+            12
+          ],
+          "offset_bytes": 453795,
+          "dtype": "int8",
+          "scale": 0.00059449203371063,
+          "nbytes": 12
+        },
+        {
+          "name": "res2.0.blocks.2.conv1.weight",
+          "shape": [
+            12,
+            12,
+            7
+          ],
+          "offset_bytes": 453807,
+          "dtype": "int8",
+          "scale": 0.013710322342519685,
+          "nbytes": 1008
+        },
+        {
+          "name": "res2.0.blocks.2.conv2.bias",
+          "shape": [
+            12
+          ],
+          "offset_bytes": 454815,
+          "dtype": "int8",
+          "scale": 0.0005536417322834646,
+          "nbytes": 12
+        },
+        {
+          "name": "res2.0.blocks.2.conv2.weight",
+          "shape": [
+            12,
+            12,
+            7
+          ],
+          "offset_bytes": 454827,
+          "dtype": "int8",
+          "scale": 0.014709953248031496,
+          "nbytes": 1008
+        },
+        {
+          "name": "up0.bias",
+          "shape": [
+            48
+          ],
+          "offset_bytes": 455835,
+          "dtype": "int8",
+          "scale": 0.006059301181102362,
+          "nbytes": 48
+        },
+        {
+          "name": "up0.weight",
+          "shape": [
+            96,
+            48,
+            16
+          ],
+          "offset_bytes": 455883,
+          "dtype": "int8",
+          "scale": 0.0011418860728346456,
+          "nbytes": 73728
+        },
+        {
+          "name": "up1.bias",
+          "shape": [
+            24
+          ],
+          "offset_bytes": 529611,
+          "dtype": "int8",
+          "scale": 0.0005834384227362205,
+          "nbytes": 24
+        },
+        {
+          "name": "up1.weight",
+          "shape": [
+            48,
+            24,
+            16
+          ],
+          "offset_bytes": 529635,
+          "dtype": "int8",
+          "scale": 0.0011572650098425196,
+          "nbytes": 18432
+        },
+        {
+          "name": "up2.bias",
+          "shape": [
+            12
+          ],
+          "offset_bytes": 548067,
+          "dtype": "int8",
+          "scale": 0.00012699637826033464,
+          "nbytes": 12
+        },
+        {
+          "name": "up2.weight",
+          "shape": [
+            24,
+            12,
+            8
+          ],
+          "offset_bytes": 548079,
+          "dtype": "int8",
+          "scale": 0.0020665446604330707,
+          "nbytes": 2304
+        }
+      ]
+    }
+  },
+  "total_parameters": 513131,
+  "weights_size_bytes": 550383,
+  "weights_sha256": "1f732f3bdfa33a036f684c23884a44f5d4f6cb0d8cb260ad993967d6d349b1d8"
+}

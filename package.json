@@ -1,0 +1,41 @@
+{
+  "name": "@suarify/kapas-tts",
+  "version": "0.2.5",
+  "description": "Browser-native Bahasa Melayu TTS \u2014 one trained 513k-param voice, multiple voice styles, WebAssembly, no server.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist/",
+    "voice/",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "license": "GPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/suarify/kapas-tts-js.git"
+  },
+  "homepage": "https://github.com/suarify/kapas-tts-js",
+  "bugs": {
+    "url": "https://github.com/suarify/kapas-tts-js/issues"
+  },
+  "keywords": [
+    "tts",
+    "text-to-speech",
+    "wasm",
+    "webassembly",
+    "malay",
+    "bahasa-melayu",
+    "offline",
+    "neural-tts",
+    "on-device",
+    "kapas"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

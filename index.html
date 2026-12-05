@@ -1,0 +1,1071 @@
+﻿<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Kapas TTS by Suarify — the smallest Bahasa Melayu text-to-speech model. 513k params, offline in-browser voice synthesis for edge devices.">
+  <meta name="keywords" content="smallest Malay TTS model, Bahasa Melayu text to speech, Malay voice model, offline Malay TTS, edge device TTS, tiny voice model, in-browser TTS, 513k parameter TTS, under 1MB TTS, Piper Malay, espeak ms, open source Malay speech, Suarify Kapas, on-device speech synthesis">
+  <meta property="og:title" content="Kapas TTS — smallest Malay voice model by Suarify">
+  <meta property="og:description" content="513k-parameter offline Bahasa Melayu TTS that runs in the browser on edge devices.">
+  <title>Kapas TTS by Suarify &mdash; Offline Bahasa Melayu Edge TTS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'raw-cotton-cream': '#FAF8F5',
+        'unbleached-linen': '#F0ECE1',
+        'terracotta-clay': '#D96B43',
+        'terracotta-cta': '#B84C27',
+        'terracotta-tint': '#FFEDE8',
+        'pandan-sage': '#3A7D5C',
+        'pandan-tint': '#E6F3EC',
+        'charcoal-seed': '#1E1D1B',
+        'warm-slate': '#6E6A63',
+        'linen-shadow': '#E2DDD0',
+        'surface': '#FAF8F5',
+        'on-surface': '#1E1D1B',
+        'surface-container': '#F0ECE1',
+        'on-surface-variant': '#6E6A63',
+        'secondary': '#3A7D5C',
+        'on-secondary': '#FFFFFF',
+        'on-cta': '#FFFFFF',
+        'outline': '#1E1D1B',
+        'outline-subtle': '#D5CFC0',
+        'code-bg': '#1E1D1B',
+        'code-text': '#FAF8F5',
+        'code-accent': '#D96B43',
+        'code-muted': '#B8B2A4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'press': '100ms',
+        'waveform-pulse': '180ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'waveform-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'waveform-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .tactile-shadow {
+      box-shadow: 4px 4px 0px #E2DDD0;
+    }
+    .tactile-shadow-sm {
+      box-shadow: 2px 2px 0px #E2DDD0;
+    }
+    .tactile-press:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px #E2DDD0;
+    }
+    .tactile-card-hover:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 6px 6px 0px #E2DDD0;
+    }
+    .cotton-thread-divider {
+      height: 2px;
+      background-image: repeating-linear-gradient(
+        to right,
+        #1E1D1B 0px,
+        #1E1D1B 6px,
+        transparent 6px,
+        transparent 11px
+      );
+      opacity: 0.28;
+    }
+    .wave-bar {
+      transition: transform 160ms ease-in-out, background-color 160ms ease-in-out;
+      transform-origin: center;
+    }
+    .mascot-sprite {
+      background-image: url('kapas_sheet.png');
+      background-repeat: no-repeat;
+      mix-blend-mode: multiply;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    @keyframes mascot-float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes mascot-pop {
+      0% { transform: scale(0.85); }
+      60% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .animate-mascot-float {
+      animation: mascot-float 2.6s ease-in-out infinite;
+    }
+    .animate-mascot-pop {
+      animation: mascot-pop 220ms ease-out;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wave-bar {
+        transition: none;
+      }
+      .animate-mascot-float,
+      .animate-mascot-pop {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-terracotta-tint selection:text-on-surface">
+  <div id="i18n-data" class="sr-only" aria-hidden="true">
+    <span id="i18n-en-title">Kapas TTS by Suarify &mdash; Offline Bahasa Melayu Edge TTS</span>
+    <span id="i18n-bm-title">Kapas TTS oleh Suarify &mdash; TTS Bahasa Melayu luar talian untuk peranti tepi</span>
+    <span id="i18n-en-heroSubtitle">A Malay voice as soft as cotton, as light as 1MB.</span>
+    <span id="i18n-bm-heroSubtitle">Suara Bahasa Melayu sehalus kapas, seringan 1MB.</span>
+    <span id="i18n-en-statusWaiting">Waiting — model loads when needed</span>
+    <span id="i18n-bm-statusWaiting">Menunggu — model dimuatkan bila diperlukan</span>
+    <span id="i18n-en-generate">Generate Voice</span>
+    <span id="i18n-bm-generate">Jana Suara</span>
+    <span id="i18n-en-samples">SAMPLES:</span>
+    <span id="i18n-bm-samples">SAMPEL:</span>
+    <span id="i18n-en-placeholder">Type a Malay sentence here...</span>
+    <span id="i18n-bm-placeholder">Taip ayat Bahasa Melayu di sini...</span>
+    <span id="i18n-en-quickStart">Quick-Start Offline SDK</span>
+    <span id="i18n-bm-quickStart">SDK Luar Talian Pantas</span>
+    <span id="i18n-en-quickSub">Real in-browser Malay TTS, on device</span>
+    <span id="i18n-bm-quickSub">TTS Melayu sebenar dalam pelayar, pada peranti</span>
+    <span id="i18n-en-footer">An open-source Malay edge voice model by</span>
+    <span id="i18n-bm-footer">Model suara tepi Melayu sumber terbuka oleh</span>
+    <span id="i18n-en-footerTail">&middot; &lt; 1MB Edge AI</span>
+    <span id="i18n-bm-footerTail">&middot; &lt; 1MB Edge AI</span>
+  </div>
+  <div class="min-h-[1024px] w-full flex flex-col items-center px-md sm:px-lg py-lg sm:py-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="w-full max-w-[820px] flex flex-col gap-2xl">
+
+      <!-- 1. TOP BRAND BAR & HEADER LOCKUP -->
+      <header class="flex flex-col gap-xl">
+        <!-- Minimal Top Utility Bar -->
+        <nav aria-label="Suarify utility navigation" class="flex items-center justify-between gap-md pb-md border-b-[1.5px] border-outline-subtle">
+          <a href="#top" class="inline-flex items-center gap-sm group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline rounded-sm">
+            <!-- Suarify Acoustic Wave Mark -->
+            <svg width="26" height="20" viewBox="0 0 26 20" fill="none" aria-hidden="true">
+              <rect x="1" y="7" width="3" height="6" rx="1.5" fill="#D96B43" stroke="#1E1D1B" stroke-width="1.2"></rect>
+              <rect x="6.5" y="3" width="3" height="14" rx="1.5" fill="#D96B43" stroke="#1E1D1B" stroke-width="1.2"></rect>
+              <rect x="12" y="1" width="3" height="18" rx="1.5" fill="#D96B43" stroke="#1E1D1B" stroke-width="1.2"></rect>
+              <rect x="17.5" y="5" width="3" height="10" rx="1.5" fill="#D96B43" stroke="#1E1D1B" stroke-width="1.2"></rect>
+              <rect x="23" y="8" width="2.5" height="4" rx="1.25" fill="#1E1D1B"></rect>
+            </svg>
+            <span class="font-mono text-mono-sm text-on-surface tracking-wide" data-design-text-token="mono-sm">SUARIFY // EDGE AUDIO</span>
+          </a>
+
+          <div class="flex items-center gap-sm">
+            <a href="https://huggingface.co/spaces/Suarify/kapas-tts" target="_blank" rel="noopener noreferrer" aria-label="Hugging Face Model" title="Hugging Face" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:bg-terracotta-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <circle cx="9" cy="10" r="1" fill="currentColor"></circle>
+                <circle cx="15" cy="10" r="1" fill="currentColor"></circle>
+                <path d="M8.5 14.5c1 1.5 2.2 2 3.5 2s2.5-.5 3.5-2"></path>
+              </svg>
+            </a>
+            <a href="https://github.com/suarify/kapas-tts-js" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository" title="GitHub" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:bg-terracotta-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
+              </svg>
+            </a>
+            <a href="https://www.npmjs.com/package/@suarify/kapas-tts" target="_blank" rel="noopener noreferrer" aria-label="NPM Package" title="NPM" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:bg-terracotta-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7h18v10H12v2H8v-2H3V7z"></path>
+                <path d="M7 11v6M12 11v4M17 11v6"></path>
+              </svg>
+            </a>
+            <button id="lang-toggle" type="button" aria-label="Switch to English" class="inline-flex items-center gap-xs rounded-full bg-surface-container text-on-surface border border-outline px-sm py-xs hover:bg-terracotta-tint transition-colors duration-press ease-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">language</span>
+              <span id="lang-toggle-label" class="font-mono text-mono-xs" data-design-text-token="mono-xs">EN</span>
+            </button>
+          </div>
+        </nav>
+
+        <!-- Main Hero Header -->
+        <div class="flex flex-col items-center text-center gap-md pt-sm">
+          <!-- Animated Cotton-Ball Mascot (from sprite sheet) -->
+          <div class="relative flex flex-col items-center justify-center mb-xs">
+            <button id="hero-mascot-btn" type="button" aria-label="Kapas TTS mascot &mdash; click to cycle mood" title="Click me!" class="group relative inline-flex items-center justify-center w-28 h-28 rounded-full bg-terracotta-tint border-[1.5px] border-outline tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+              <span id="hero-mascot-sprite" class="mascot-sprite w-24 h-24 animate-mascot-float" role="img" aria-label="Kapas TTS animated cotton-ball mascot"></span>
+            </button>
+          </div>
+
+          <!-- Eyebrow Pill Badge -->
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline px-md py-xs tactile-shadow-sm">
+            <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">by SUARIFY</span>
+          </span>
+
+          <!-- Hero Title & Subtitle -->
+          <div class="flex flex-col items-center gap-sm">
+            <h1 class="font-display text-display-lg-mobile sm:text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+              Kapas TTS
+            </h1>
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg" data-i18n="heroSubtitle">
+              Suara Bahasa Melayu sehalus kapas, seringan 1MB.
+            </p>
+          </div>
+
+          <!-- 3 Compact Monospace Pill Badges -->
+          <div class="flex flex-wrap items-center justify-center gap-sm pt-xs">
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-xs rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline px-md py-xs tactile-shadow-sm">
+              <span class="material-symbols-outlined text-[15px] text-terracotta-clay" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">bolt</span>
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">513K PARAMS</span>
+            </span>
+
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-xs rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline px-md py-xs tactile-shadow-sm">
+              <span class="material-symbols-outlined text-[15px] text-terracotta-clay" aria-hidden="true">inventory_2</span>
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">&lt; 1MB</span>
+            </span>
+
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-xs rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline px-md py-xs tactile-shadow-sm">
+              <span class="material-symbols-outlined text-[15px] text-pandan-sage" aria-hidden="true">power_off</span>
+              <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">100% OFFLINE</span>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="flex flex-col gap-2xl">
+
+        <!-- 2. INTERACTIVE TTS PREVIEW CARD (HERO CENTERPIECE) -->
+        <section aria-labelledby="tts-preview-heading">
+          <h2 id="tts-preview-heading" class="sr-only">Interactive Bahasa Melayu TTS Demo</h2>
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="relative rounded-lg bg-surface-container border-[1.5px] border-outline tactile-shadow overflow-hidden flex flex-col">
+            <!-- Model Loading Screen Overlay (shown when loading/reloading WASM model) -->
+            <div id="model-loading-overlay" role="status" aria-live="polite" class="hidden absolute inset-0 z-20 bg-surface-container flex flex-col items-center justify-center gap-md p-xl text-center">
+              <div class="w-24 h-24 rounded-full bg-surface border-[1.5px] border-outline tactile-shadow-sm flex items-center justify-center">
+                <span id="loading-mascot-sprite" class="mascot-sprite w-20 h-20" aria-hidden="true"></span>
+              </div>
+              <div class="flex flex-col items-center gap-xs">
+                <span id="loading-title" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">
+                  Memuatkan Model Kapas...
+                </span>
+                <span id="loading-subtitle" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">
+                  Loading WASM + voice weights (~2 MB)
+                </span>
+              </div>
+              <div class="w-full max-w-xs h-3 rounded-full bg-surface border-[1.5px] border-outline overflow-hidden">
+                <div id="loading-progress-bar" class="h-full bg-terracotta-clay transition-all duration-150" style="width: 15%;"></div>
+              </div>
+            </div>
+
+            <!-- Card Header Status Bar -->
+            <header class="flex flex-wrap items-center justify-between gap-sm px-lg py-md border-b-[1.5px] border-outline bg-surface">
+              <div class="flex items-center gap-sm">
+                <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Model ready" class="inline-block w-2.5 h-2.5 rounded-full bg-pandan-sage shrink-0"></span>
+                <span id="engine-status" class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm" data-i18n="statusWaiting">
+                  Menunggu — model dimuatkan bila diperlukan
+                </span>
+              </div>
+              <div class="flex items-center gap-sm">
+
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="font-mono text-mono-xs bg-pandan-sage text-on-secondary border border-outline rounded-full px-sm py-xs" data-design-text-token="mono-xs">
+                  v0.2.3-npm
+                </span>
+              </div>
+            </header>
+
+            <!-- Card Body: Textarea & Sample Chips -->
+            <div class="p-lg flex flex-col gap-md">
+              <div class="flex flex-col gap-sm">
+                <label for="tts-input" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+                  Teks Bahasa Melayu
+                </label>
+                <textarea id="tts-input" rows="3" class="w-full rounded-md bg-surface text-on-surface font-body text-body-md border-[1.5px] border-outline p-md focus:outline-none focus:ring-2 focus:ring-terracotta-clay focus:border-outline resize-y" placeholder="Taip ayat Bahasa Melayu di sini..." data-i18n-placeholder="placeholder">Selamat datang ke Kapas TTS oleh Suari-fai . Model suara ini berjalan sepenuhnya tanpa internet.saya suka nasi lemak!!!</textarea>
+              </div>
+
+              <!-- Quick-Select Sample Prompt Chips with Mascot Icons -->
+              <div class="flex flex-wrap items-center gap-sm">
+                <span class="font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs" data-i18n="samples">SAMPLES:</span>
+                <button type="button" data-sample="Apa khabar? Harap hari anda berjalan dengan lancar dan ceria hari ini." data-mood="wink" class="sample-chip inline-flex items-center gap-xs rounded-full bg-surface text-on-surface border-[1.5px] border-outline pl-sm pr-md py-xs font-label text-label-md hover:bg-terracotta-tint transition-colors duration-press ease-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                  <span class="mascot-sprite chip-mascot w-5 h-5" data-sprite="emotions-1" aria-hidden="true"></span>
+                  <span data-design-text-token="label-md">Apa khabar?</span>
+                </button>
+                <button type="button" data-sample="Berita cuaca hari ini: Langit cerah di Kuala Lumpur dengan suhu sekitar 32 darjah Celsius." data-mood="cool" class="sample-chip inline-flex items-center gap-xs rounded-full bg-surface text-on-surface border-[1.5px] border-outline pl-sm pr-md py-xs font-label text-label-md hover:bg-terracotta-tint transition-colors duration-press ease-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                  <span class="mascot-sprite chip-mascot w-5 h-5" data-sprite="emotions-8" aria-hidden="true"></span>
+                  <span data-design-text-token="label-md">Berita cuaca hari ini</span>
+                </button>
+                <button type="button" data-sample="Nasi lemak di pinggan kawan, sambal pedas sampai berpeluh; jangan tangguh kerja ke petang, nanti dompet pun ikut berpeluh." data-mood="heart" class="sample-chip inline-flex items-center gap-xs rounded-full bg-surface text-on-surface border-[1.5px] border-outline pl-sm pr-md py-xs font-label text-label-md hover:bg-terracotta-tint transition-colors duration-press ease-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                  <span class="mascot-sprite chip-mascot w-5 h-5" data-sprite="emotions-3" aria-hidden="true"></span>
+                  <span data-design-text-token="label-md">Pantun Melayu</span>
+                </button>
+              </div>
+
+              <!-- Control Row: Voice/Speed Dropdown + Primary CTA -->
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-md pt-xs">
+                <div class="flex items-center gap-sm flex-1">
+                  <label for="voice-select" class="sr-only">Voice</label>
+                  <select id="voice-select" class="w-full sm:w-auto min-w-[240px] rounded-full bg-surface text-on-surface font-body text-body-sm font-medium border-[1.5px] border-outline px-md py-sm tactile-shadow-sm focus:outline-none focus:ring-2 focus:ring-terracotta-clay focus:border-outline">
+                    <option value="katijah">Katijah — suara asal</option>
+                    <option value="kamarul">Kamarul — lebih dalam</option>
+                    <option value="aina">Aina — lebih cerah</option>
+                    <option value="hakim">Hakim — gelap & dalam</option>
+                    <option value="manja">Manja — kecil & manja</option>
+                    <option value="radio">Radio — nada terhad</option>
+                  </select>
+                </div>
+
+                <!-- Primary Pill CTA Button -->
+                <button id="generate-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-sm rounded-full bg-terracotta-cta text-on-cta border-[1.5px] border-outline px-lg py-sm tactile-shadow tactile-press transition-transform duration-press ease-press hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline focus-visible:ring-offset-2">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg" data-i18n="generate">Jana Suara</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Custom Audio Output Bar -->
+            <footer class="px-lg py-md bg-surface border-t-[1.5px] border-outline flex flex-wrap sm:flex-nowrap items-center justify-between gap-md">
+              <div class="flex items-center gap-md flex-1 min-w-0">
+                <button id="play-pause-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Play or pause synthesized audio" class="inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:bg-terracotta-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                  <span id="play-pause-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                </button>
+
+                <!-- Mini Talking Mascot (lip-syncs mouth variations during playback) -->
+                <span id="talking-mascot-sprite" class="mascot-sprite w-9 h-9 shrink-0" aria-hidden="true"></span>
+
+                <!-- Tactile Cotton-Tuft Waveform Visualizer -->
+                <div id="waveform" class="flex items-center gap-xs flex-1 h-9 overflow-hidden" aria-label="Audio waveform preview">
+                  <!-- Bars populated and animated via inline JS -->
+                </div>
+              </div>
+
+              <div class="flex items-center gap-sm shrink-0">
+                <span id="rtf-badge" data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center rounded-full bg-pandan-sage text-on-secondary border-[1.5px] border-outline px-md py-xs">
+                  <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">KAPAS 0.1</span>
+                </span>
+
+                <button id="wav-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-xs rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline px-md py-xs tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:bg-terracotta-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                  <span id="wav-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+                  <span id="wav-mascot-icon" class="mascot-sprite w-4 h-4 hidden" aria-hidden="true"></span>
+                  <span id="wav-label" class="font-mono text-mono-sm" data-design-text-token="mono-sm">.WAV</span>
+                </button>
+              </div>
+            </footer>
+          </article>
+        </section>
+
+        <!-- 3. QUICK-START CODE SAMPLE SECTION -->
+        <section aria-labelledby="quickstart-heading" class="flex flex-col gap-md">
+          <div class="flex flex-wrap items-baseline justify-between gap-sm">
+            <h2 id="quickstart-heading" class="font-headline text-title-md sm:text-headline-md text-on-surface" data-design-text-token="headline-md" data-i18n="quickStart">
+              Quick-Start Offline SDK
+            </h2>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm" data-i18n="quickSub">Real in-browser Malay TTS</span>
+          </div>
+
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="rounded-lg border-[1.5px] border-outline bg-code-bg text-code-text tactile-shadow overflow-hidden">
+            <!-- Tab Header & Copy Button -->
+            <div class="flex items-center justify-between gap-md px-md py-sm border-b border-on-surface-variant/30 bg-code-bg">
+              <div role="tablist" aria-label="SDK Language" class="flex items-center gap-xs">
+                <button role="tab" id="tab-js" aria-selected="true" aria-controls="panel-js" tabindex="0" class="code-tab rounded-full px-md py-xs bg-terracotta-cta text-on-cta transition-colors duration-press ease-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-code-text">
+                  <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">JavaScript</span>
+                </button>
+                <button role="tab" id="tab-py" aria-selected="false" aria-controls="panel-py" tabindex="-1" class="code-tab rounded-full px-md py-xs text-code-text/80 hover:text-code-text transition-colors duration-press ease-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-code-text">
+                  <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">Python</span>
+                </button>
+              </div>
+
+              <button id="copy-code-btn" type="button" class="inline-flex items-center gap-xs rounded-full border border-code-muted/60 px-md py-xs text-code-text hover:border-code-accent hover:text-code-accent transition-colors duration-press ease-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-code-text">
+                <span id="copy-code-icon" class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+                <span id="copy-mascot-icon" class="hidden w-5 h-5 rounded-full bg-surface items-center justify-center overflow-hidden animate-mascot-pop" aria-hidden="true">
+                  <span id="copy-mascot-sprite" class="mascot-sprite w-4 h-4"></span>
+                </span>
+                <span id="copy-code-label" class="font-mono text-mono-xs" data-design-text-token="mono-xs">Copy</span>
+              </button>
+            </div>
+
+            <!-- JavaScript Panel -->
+            <div role="tabpanel" id="panel-js" aria-labelledby="tab-js" tabindex="0" class="p-lg font-mono text-mono-md leading-relaxed overflow-x-auto">
+              <pre><code><span class="text-code-accent">import</span> { KapasTTS, playAudio } <span class="text-code-accent">from</span> <span class="text-pandan-tint">&#39;https://cdn.jsdelivr.net/npm/@suarify/kapas-tts@0.2.5/dist/index.js&#39;</span>;
+<span class="text-code-accent">const</span> tts = <span class="text-code-accent">await</span> KapasTTS.<span class="text-code-text">load</span>();
+<span class="text-code-accent">const</span> r = <span class="text-code-accent">await</span> tts.<span class="text-code-text">synthesize</span>(<span class="text-pandan-tint">&#39;Selamat pagi, apa khabar?&#39;</span>, { <span class="text-code-muted">preset:</span> <span class="text-pandan-tint">&#39;kamarul&#39;</span> });
+<span class="text-code-text">playAudio</span>(r); <span class="text-code-muted">// 513k params · 6 voice styles · no server</span></code></pre>
+            </div>
+
+            <!-- Python Panel -->
+            <div role="tabpanel" id="panel-py" aria-labelledby="tab-py" tabindex="0" hidden class="p-lg font-mono text-mono-md leading-relaxed overflow-x-auto">
+              <pre><code><span class="text-code-muted"># pip install git+https://github.com/suarify/kapas-tts-py.git</span>
+<span class="text-code-accent">from</span> kapas_tts <span class="text-code-accent">import</span> KapasTTS
+
+tts = KapasTTS.<span class="text-code-text">from_pretrained</span>(<span class="text-pandan-tint">&#39;Suarify/kapas-katijah-0.1&#39;</span>)
+r = tts.<span class="text-code-text">synthesize</span>(<span class="text-pandan-tint">&#39;Selamat pagi, apa khabar?&#39;</span>, preset=<span class="text-pandan-tint">&#39;kamarul&#39;</span>)
+r.<span class="text-code-text">save</span>(<span class="text-pandan-tint">&#39;suara.wav&#39;</span>) <span class="text-code-muted"># offline after first download</span></code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. ECOSYSTEM LINKS & FOOTER -->
+        <section aria-labelledby="ecosystem-heading" class="flex flex-col gap-md">
+          <h2 id="ecosystem-heading" class="sr-only">Ecosystem Links</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-md items-stretch">
+            <a href="https://huggingface.co/spaces/Suarify/kapas-tts" target="_blank" rel="noopener noreferrer" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface-container border-[1.5px] border-outline tactile-shadow tactile-card-hover transition-transform duration-press ease-press p-md flex flex-col justify-between gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="inline-flex items-center gap-2"><span class="text-[18px] leading-none shrink-0" aria-hidden="true">🤗</span><span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Hugging Face</span></span>
+                <span class="material-symbols-outlined text-[18px] text-terracotta-clay" aria-hidden="true">arrow_outward</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant break-all" data-design-text-token="mono-sm">huggingface.co/suarify/kapas-tts</span>
+            </a>
+
+            <a href="https://github.com/suarify/kapas-tts-js" target="_blank" rel="noopener noreferrer" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface-container border-[1.5px] border-outline tactile-shadow tactile-card-hover transition-transform duration-press ease-press p-md flex flex-col justify-between gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="inline-flex items-center gap-2"><svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0 text-terracotta-clay" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.01c-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.07.78 2.16v3.2c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg><span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">GitHub</span></span>
+                <span class="material-symbols-outlined text-[18px] text-terracotta-clay" aria-hidden="true">arrow_outward</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant break-all" data-design-text-token="mono-sm">github.com/suarify/kapas-tts-js</span>
+            </a>
+
+            <a href="https://www.npmjs.com/package/@suarify/kapas-tts" target="_blank" rel="noopener noreferrer" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface-container border-[1.5px] border-outline tactile-shadow tactile-card-hover transition-transform duration-press ease-press p-md flex flex-col justify-between gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="inline-flex items-center gap-2"><svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" fill="none" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" fill="#CB3837"/><path d="M5 8h14v7h-3v-4h-2v4h-2v-4H9v6h7v2H5z" fill="white"/></svg><span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">NPM</span></span>
+                <span class="material-symbols-outlined text-[18px] text-terracotta-clay" aria-hidden="true">arrow_outward</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant break-all" data-design-text-token="mono-sm">npm i @suarify/kapas-tts</span>
+            </a>
+          </div>
+        </section>
+      </main>
+
+      <!-- Minimalist Bottom Footer -->
+      <footer class="flex flex-col gap-md pt-sm pb-lg">
+        <div class="cotton-thread-divider w-full" aria-hidden="true"></div>
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-sm text-center sm:text-left">
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            <span data-i18n="footer">An open-source Bahasa Melayu edge voice model by</span> <a href="https://suarify.my" target="_blank" rel="noopener noreferrer" class="underline">Suarify</a> <span data-i18n="footerTail">&middot; &lt; 1MB Edge AI</span>
+          </p>
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline px-md py-xs">
+            <span class="font-mono text-mono-xs" data-design-text-token="mono-xs">MIT License</span>
+          </span>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // EN/BM language toggle. Messages are preloaded in #i18n-data for SEO.
+      function i18nText(key, lang) {
+        var el = document.getElementById('i18n-' + lang + '-' + key);
+        return el ? el.textContent : '';
+      }
+      var currentLang = 'bm';
+      function setLang(lang) {
+        currentLang = lang;
+        document.documentElement.lang = lang === 'bm' ? 'ms' : 'en';
+        var title = i18nText('title', lang);
+        if (title) document.title = title;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var value = i18nText(el.getAttribute('data-i18n'), lang);
+          if (value) el.textContent = value;
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+          var value = i18nText(el.getAttribute('data-i18n-placeholder'), lang);
+          if (value) el.setAttribute('placeholder', value);
+        });
+        var label = document.getElementById('lang-toggle-label');
+        var btn = document.getElementById('lang-toggle');
+        if (label) label.textContent = lang === 'bm' ? 'EN' : 'BM';
+        if (btn) btn.setAttribute('aria-label', lang === 'bm' ? 'Switch to English' : 'Tukar ke Bahasa Melayu');
+      }
+      var langBtn = document.getElementById('lang-toggle');
+      if (langBtn) langBtn.addEventListener('click', function () {
+        setLang(currentLang === 'bm' ? 'en' : 'bm');
+      });
+      setLang('bm');
+
+      var SHEET_W = 1264;
+      var SHEET_H = 842;
+      var SPRITES = {
+        'idle-0': [23, 92, 132, 145],
+        'idle-1': [170, 92, 133, 145],
+        'idle-2': [322, 92, 132, 145],
+        'idle-3': [478, 92, 138, 145],
+        'idle-4': [642, 92, 137, 145],
+        'jump-0': [23, 260, 135, 151],
+        'jump-1': [175, 260, 142, 151],
+        'jump-2': [345, 260, 132, 150],
+        'jump-3': [500, 261, 130, 150],
+        'jump-4': [653, 260, 125, 140],
+        'jump-5': [804, 260, 130, 151],
+        'mouth-0': [25, 446, 106, 93],
+        'mouth-1': [141, 446, 106, 93],
+        'mouth-2': [254, 446, 106, 93],
+        'mouth-3': [363, 446, 107, 93],
+        'mouth-4': [474, 446, 106, 93],
+        'mouth-5': [584, 447, 106, 92],
+        'mouth-6': [694, 446, 107, 93],
+        'mouth-7': [804, 446, 107, 93],
+        'emotions-0': [22, 575, 116, 121],
+        'emotions-1': [154, 575, 117, 121],
+        'emotions-2': [290, 575, 115, 121],
+        'emotions-3': [426, 575, 117, 121],
+        'emotions-4': [555, 575, 129, 121],
+        'emotions-5': [704, 575, 116, 121],
+        'emotions-7': [974, 575, 115, 121],
+        'emotions-8': [1116, 575, 124, 121]
+      };
+
+      function setSprite(el, key) {
+        if (!el || !SPRITES[key]) return;
+        var box = SPRITES[key];
+        var maxW = parseFloat(el.getAttribute('data-max-w')) || el.clientWidth || parseFloat(getComputedStyle(el).width) || 40;
+        var maxH = parseFloat(el.getAttribute('data-max-h')) || el.clientHeight || parseFloat(getComputedStyle(el).height) || 40;
+        el.setAttribute('data-max-w', maxW);
+        el.setAttribute('data-max-h', maxH);
+        var scale = Math.min(maxW / box[2], maxH / box[3]);
+        var bgW = SHEET_W * scale;
+        var bgH = SHEET_H * scale;
+        var offX = -box[0] * scale;
+        var offY = -box[1] * scale;
+        el.style.width = (box[2] * scale).toFixed(2) + 'px';
+        el.style.height = (box[3] * scale).toFixed(2) + 'px';
+        el.style.backgroundSize = bgW.toFixed(2) + 'px ' + bgH.toFixed(2) + 'px';
+        el.style.backgroundPosition = offX.toFixed(2) + 'px ' + offY.toFixed(2) + 'px';
+      }
+
+      // Initialize static sprite icons
+      var heroSprite = document.getElementById('hero-mascot-sprite');
+      var talkingSprite = document.getElementById('talking-mascot-sprite');
+      var loadingSprite = document.getElementById('loading-mascot-sprite');
+      var copyMascotSprite = document.getElementById('copy-mascot-sprite');
+      var wavMascotIcon = document.getElementById('wav-mascot-icon');
+
+      setSprite(heroSprite, 'idle-1');
+      setSprite(talkingSprite, 'mouth-0');
+      setSprite(loadingSprite, 'jump-0');
+      setSprite(copyMascotSprite, 'emotions-8');
+      setSprite(wavMascotIcon, 'emotions-2');
+
+      document.querySelectorAll('.chip-mascot').forEach(function (el) {
+        var key = el.getAttribute('data-sprite');
+        if (key) setSprite(el, key);
+      });
+
+      // Click Hero Mascot to cycle through emotions
+      var heroMoods = ['idle-1', 'emotions-2', 'emotions-3', 'emotions-4', 'emotions-1', 'emotions-8', 'emotions-7'];
+      var heroMoodIdx = 0;
+      var heroBtn = document.getElementById('hero-mascot-btn');
+      if (heroBtn && heroSprite) {
+        heroBtn.addEventListener('click', function () {
+          heroMoodIdx = (heroMoodIdx + 1) % heroMoods.length;
+          setSprite(heroSprite, heroMoods[heroMoodIdx]);
+          heroSprite.classList.remove('animate-mascot-pop');
+          void heroSprite.offsetWidth;
+          heroSprite.classList.add('animate-mascot-pop');
+        });
+      }
+
+      // Real model-loading overlay (shown whenever Kapas initializes)
+      var loadingOverlay = document.getElementById('model-loading-overlay');
+      var loadingBar = document.getElementById('loading-progress-bar');
+      var loadingTimer = null;
+      var jumpKeys = ['jump-0', 'jump-1', 'jump-2', 'jump-3', 'jump-4', 'jump-5'];
+      var jumpStep = 0;
+
+      function showModelLoading(pct) {
+        if (!loadingOverlay || !loadingBar) return;
+        loadingOverlay.classList.remove('hidden');
+        loadingBar.style.width = Math.max(8, Math.min(96, pct)) + '%';
+        if (!loadingTimer) {
+          loadingTimer = setInterval(function () {
+            jumpStep += 1;
+            setSprite(loadingSprite, jumpKeys[jumpStep % jumpKeys.length]);
+          }, 160);
+        }
+      }
+
+      function setModelLoadingProgress(pct) {
+        if (!loadingBar) return;
+        loadingBar.style.width = Math.max(8, Math.min(96, pct)) + '%';
+      }
+
+      function hideModelLoading() {
+        if (loadingTimer) { clearInterval(loadingTimer); loadingTimer = null; }
+        if (loadingBar) loadingBar.style.width = '100%';
+        setTimeout(function () {
+          if (loadingOverlay) loadingOverlay.classList.add('hidden');
+        }, 180);
+      }
+
+      // Sample Prompt Chips
+      var ttsInput = document.getElementById('tts-input');
+      var sampleChips = document.querySelectorAll('.sample-chip');
+      sampleChips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var text = chip.getAttribute('data-sample');
+          var mood = chip.getAttribute('data-mood');
+          if (text && ttsInput) {
+            ttsInput.value = text;
+            ttsInput.focus();
+            // Play immediately from the pill's own text.
+            doSpeak(text);
+          }
+          if (mood === 'wink') setSprite(heroSprite, 'emotions-1');
+          else if (mood === 'cool') setSprite(heroSprite, 'emotions-8');
+          else if (mood === 'heart') setSprite(heroSprite, 'emotions-3');
+        });
+      });
+
+      // Cotton-Tuft Waveform Visualizer
+      var waveformEl = document.getElementById('waveform');
+      var barHeights = [28, 48, 36, 72, 92, 54, 84, 62, 40, 88, 96, 68, 44, 76, 58, 34, 82, 64, 46, 74, 52, 32, 66, 42, 26];
+      var bars = [];
+      if (waveformEl) {
+        barHeights.forEach(function (h, idx) {
+          var bar = document.createElement('span');
+          bar.className = 'wave-bar inline-block w-1.5 rounded-full ' + (idx < 8 ? 'bg-terracotta-clay' : 'bg-charcoal-seed/30');
+          bar.style.height = Math.max(22, h) + '%';
+          waveformEl.appendChild(bar);
+          bars.push(bar);
+        });
+      }
+
+      // Playback & Mouth Lip-Sync Animation — driven by the real audio element
+      var isPlaying = false;
+      var progressIdx = 0;
+      var playTimer = null;
+      var mouthKeys = ['mouth-1', 'mouth-2', 'mouth-3', 'mouth-4', 'mouth-5', 'mouth-6', 'mouth-7'];
+      var playPauseBtn = document.getElementById('play-pause-btn');
+      var playPauseIcon = document.getElementById('play-pause-icon');
+      var generateBtn = document.getElementById('generate-btn');
+      var engineStatus = document.getElementById('engine-status');
+      var rtfBadge = document.getElementById('rtf-badge');
+      var audioEl = document.createElement('audio');
+      audioEl.preload = 'auto';
+      audioEl.style.display = 'none';
+      document.body.appendChild(audioEl);
+      var currentAudioUrl = null;
+
+      function updateBars(activeIndex) {
+        bars.forEach(function (bar, i) {
+          if (i <= activeIndex) {
+            bar.classList.remove('bg-charcoal-seed/30');
+            bar.classList.add('bg-terracotta-clay');
+          } else {
+            bar.classList.remove('bg-terracotta-clay');
+            bar.classList.add('bg-charcoal-seed/30');
+          }
+          bar.style.transform = isPlaying ? 'scaleY(' + (0.75 + ((i + activeIndex) % 4) * 0.14).toFixed(2) + ')' : 'scaleY(1)';
+        });
+      }
+
+      function setPlaybackUI(on) {
+        isPlaying = on;
+        if (playPauseIcon) playPauseIcon.textContent = on ? 'pause' : 'play_arrow';
+      }
+
+      function syncVisual() {
+        if (!audioEl.duration || !isFinite(audioEl.duration)) return;
+        progressIdx = Math.min(bars.length - 1, Math.floor((audioEl.currentTime / audioEl.duration) * (bars.length - 1)));
+        updateBars(progressIdx);
+        var mKey = mouthKeys[progressIdx % mouthKeys.length];
+        setSprite(talkingSprite, mKey);
+        setSprite(heroSprite, mKey);
+      }
+
+      function beginVisualSync() {
+        if (playTimer) clearInterval(playTimer);
+        playTimer = setInterval(syncVisual, 80);
+      }
+
+      function stopPlayback(reset) {
+        audioEl.pause();
+        if (reset) { try { audioEl.currentTime = 0; } catch (e) {} }
+        if (playTimer) { clearInterval(playTimer); playTimer = null; }
+        if (reset) progressIdx = 0;
+        setPlaybackUI(false);
+        setSprite(talkingSprite, 'mouth-0');
+        setSprite(heroSprite, 'idle-1');
+        updateBars(progressIdx);
+      }
+
+      function startPlayback() {
+        if (!audioEl.src) return;
+        if (audioEl.ended || (audioEl.duration && audioEl.currentTime >= audioEl.duration - 0.05)) {
+          try { audioEl.currentTime = 0; } catch (e) {}
+        }
+        var p = audioEl.play();
+        if (p && p.catch) p.catch(function (err) {
+          if (engineStatus) engineStatus.textContent = 'Tekan play untuk mendengar';
+          console.warn(err);
+        });
+      }
+
+      audioEl.addEventListener('play', function () { setPlaybackUI(true); beginVisualSync(); });
+      audioEl.addEventListener('pause', function () {
+        setPlaybackUI(false);
+        if (playTimer) { clearInterval(playTimer); playTimer = null; }
+      });
+      audioEl.addEventListener('timeupdate', syncVisual);
+      audioEl.addEventListener('ended', function () {
+        setPlaybackUI(false);
+        if (playTimer) { clearInterval(playTimer); playTimer = null; }
+        progressIdx = bars.length - 1;
+        updateBars(progressIdx);
+        setSprite(talkingSprite, 'mouth-0');
+        setSprite(heroSprite, 'idle-1');
+      });
+
+      if (playPauseBtn) {
+        playPauseBtn.addEventListener('click', function () {
+          if (!audioEl.src) {
+            if (engineStatus) engineStatus.textContent = 'Jana suara dulu';
+            return;
+          }
+          if (audioEl.paused) startPlayback();
+          else stopPlayback(false);
+        });
+      }
+
+      var VOICE_STYLES = {
+        katijah: { label: 'Katijah', pitch: 0, brightness: 0, bass: 0, lowpassHz: 0, highpassHz: 0 },
+        kamarul: { label: 'Kamarul', pitch: -4, brightness: -0.12, bass: 0.28, lowpassHz: 4200, highpassHz: 0 },
+        aina:    { label: 'Aina', pitch: 3, brightness: 0.28, bass: 0, lowpassHz: 0, highpassHz: 0 },
+        hakim:   { label: 'Hakim', pitch: -7, brightness: -0.2, bass: 0.35, lowpassHz: 3400, highpassHz: 0 },
+        manja:   { label: 'Manja', pitch: 7, brightness: 0.4, bass: 0, lowpassHz: 0, highpassHz: 0 },
+        radio:   { label: 'Radio', pitch: 0, brightness: 0, bass: 0, lowpassHz: 3200, highpassHz: 300 }
+      };
+      function lpFilter(input, sr, hz) {
+        if (!hz || hz >= sr / 2) return input;
+        var a = 1 - Math.exp(-2 * Math.PI * hz / sr), out = new Float32Array(input.length), y = 0;
+        for (var i = 0; i < input.length; i++) { y += a * (input[i] - y); out[i] = y; }
+        return out;
+      }
+      function shapeVoice(samples, sr, st) {
+        var out = samples;
+        if (st.pitch) {
+          var f = Math.pow(2, st.pitch / 12), n = Math.round(out.length / f), p = new Float32Array(n);
+          for (var i = 0; i < n; i++) { var s = i * f, i0 = Math.floor(s), i1 = Math.min(i0 + 1, out.length - 1), a = s - i0; p[i] = out[i0] * (1 - a) + out[i1] * a; }
+          out = p;
+        }
+        var low = lpFilter(out, sr, st.lowpassHz);
+        if (st.highpassHz) { var hp = lpFilter(out, sr, st.highpassHz); for (var j = 0; j < out.length; j++) out[j] -= hp[j]; }
+        if (st.brightness) { for (var k = 0; k < out.length; k++) out[k] += st.brightness * (out[k] - low[k]); }
+        if (st.bass) { for (var m = 0; m < out.length; m++) out[m] += st.bass * low[m]; }
+        if (st.lowpassHz) out = low;
+        var peak = 0; for (var q = 0; q < out.length; q++) peak = Math.max(peak, Math.abs(out[q]));
+        if (peak > 0.999) for (var r = 0; r < out.length; r++) out[r] /= peak / 0.999;
+        return out;
+      }
+      // Real Kapas TTS in the browser: text -> espeak G2P WASM -> voice WASM -> WAV.
+      var G2P_MOD = null, VOICE_MOD = null, VOICE_META = null, FRONT_BYTES = null, DEC_BYTES = null;
+      var audioCtx = null, lastPcm = null;
+      var KapasG2P, KapasVoice;
+      var HYBRID_MANIFEST = null, FRONT_GOLDEN = null, DEC_GOLDEN = null;
+      var FRONT_META_BYTES = null, DEC_META_BYTES = null, WEIGHTS_BYTES = null;
+
+      function halfToFloat(h) {
+        var s = (h & 0x8000) ? -1 : 1, e = (h >> 10) & 0x1f, f = h & 0x3ff;
+        if (e === 0) return s * Math.pow(2, -14) * (f / 1024);
+        if (e === 31) return f ? NaN : s * Infinity;
+        return s * Math.pow(2, e - 15) * (1 + f / 1024);
+      }
+
+      function decodeTensor(blob, t) {
+        var dv = new DataView(blob), off = t.offset_bytes, n = t.nbytes;
+        var out = new Float32Array(t.dtype === 'float16' ? n / 2 : n);
+        if (t.dtype === 'float16') {
+          for (var i = 0; i < out.length; i++) out[i] = halfToFloat(dv.getUint16(off + i * 2, true));
+        } else if (t.dtype === 'int8') {
+          var q = new Int8Array(blob, off, n), s = t.scale || 1;
+          for (var j = 0; j < n; j++) out[j] = q[j] * s;
+        } else if (t.dtype === 'float32') {
+          for (var k = 0; k < n / 4; k++) out[k] = dv.getFloat32(off + k * 4, true);
+        } else if (t.dtype === 'int32') {
+          for (var m = 0; m < n / 4; m++) out[m] = dv.getInt32(off + m * 4, true);
+        } else {
+          throw new Error('unsupported tensor dtype ' + t.dtype);
+        }
+        return out;
+      }
+
+      function concatF32(parts) {
+        var total = 0;
+        parts.forEach(function (p) { total += p.length; });
+        var out = new Float32Array(total), pos = 0;
+        parts.forEach(function (p) { out.set(p, pos); pos += p.length; });
+        return out;
+      }
+
+      function buildVoiceBlob(weights, manifest, golden, comps, metaBytes) {
+        var queues = {};
+        comps.forEach(function (c) {
+          (manifest.components[c].tensors || []).forEach(function (t) {
+            if (!queues[t.name]) queues[t.name] = [];
+            queues[t.name].push(decodeTensor(weights, t));
+          });
+        });
+        var parts = golden.tensors.map(function (t) {
+          var q = queues[t.name];
+          if (!q || !q.length) throw new Error('missing tensor ' + t.name);
+          return q.shift();
+        });
+        var body = concatF32(parts);
+        var out = new Uint8Array(metaBytes.byteLength + body.length * 4);
+        out.set(new Uint8Array(metaBytes), 0);
+        new Float32Array(out.buffer, metaBytes.byteLength, body.length).set(body);
+        return out.buffer;
+      }
+      async function initKapas() {
+        KapasG2P = window.KapasG2P;
+        KapasVoice = window.KapasVoice;
+        if (!KapasG2P || !KapasVoice) throw new Error('runtime scripts not loaded');
+        if (VOICE_MOD) return true;
+        if (engineStatus) engineStatus.textContent = 'Memuatkan model Kapas...';
+        showModelLoading(12);
+        var loaded = 0;
+        function step() { loaded += 1; setModelLoadingProgress(12 + loaded * 20); }
+        try {
+          [G2P_MOD, VOICE_MOD, VOICE_META, HYBRID_MANIFEST, FRONT_GOLDEN, DEC_GOLDEN, FRONT_META_BYTES, DEC_META_BYTES, WEIGHTS_BYTES] = await Promise.all([
+            KapasG2P({ locateFile: function (x) { return 'voice/' + x; } }).then(function (m) { step(); return m; }),
+            KapasVoice({ locateFile: function (x) { return 'voice/' + x; } }).then(function (m) { step(); return m; }),
+            fetch('voice/meta.json').then(function (r) { return r.json(); }).then(function (m) { step(); return m; }),
+            fetch('voice/manifest.q8h.json').then(function (r) { return r.json(); }).then(function (v) { step(); return v; }),
+            fetch('voice/front_golden.json').then(function (r) { return r.json(); }).then(function (v) { step(); return v; }),
+            fetch('voice/dec_golden.json').then(function (r) { return r.json(); }).then(function (v) { step(); return v; }),
+            fetch('voice/front_meta.bin').then(function (r) { return r.arrayBuffer(); }).then(function (v) { step(); return v; }),
+            fetch('voice/dec_meta.bin').then(function (r) { return r.arrayBuffer(); }).then(function (v) { step(); return v; }),
+            fetch('voice/weights.q8h.bin').then(function (r) { return r.arrayBuffer(); }).then(function (v) { step(); return v; }),
+          ]);
+          FRONT_BYTES = buildVoiceBlob(WEIGHTS_BYTES, HYBRID_MANIFEST, FRONT_GOLDEN, ['duration', 'acoustic'], FRONT_META_BYTES);
+          DEC_BYTES = buildVoiceBlob(WEIGHTS_BYTES, HYBRID_MANIFEST, DEC_GOLDEN, ['decoder'], DEC_META_BYTES);
+          var ir = G2P_MOD._snt_g2p_init();
+          var setVoice = G2P_MOD.cwrap('snt_g2p_set_voice', 'number', ['string', 'number']);
+          var vr = setVoice('id', 4);
+          console.log('Kapas G2P init=' + ir + ' voice=' + vr);
+          if (engineStatus) engineStatus.textContent = 'Sedia - Kapas WASM';
+          hideModelLoading();
+          return true;
+        } catch (err) {
+          if (loadingTimer) { clearInterval(loadingTimer); loadingTimer = null; }
+          if (loadingOverlay) loadingOverlay.classList.add('hidden');
+          if (engineStatus) engineStatus.textContent = 'Error: ' + err.message;
+          return false;
+        }
+      }
+      function synthesize(text, style) {
+        var tp = G2P_MOD._malloc(G2P_MOD.lengthBytesUTF8(text) + 1);
+        G2P_MOD.stringToUTF8(text, tp, G2P_MOD.lengthBytesUTF8(text) + 1);
+        var op = G2P_MOD._malloc(1024 * 4);
+        var n = G2P_MOD._snt_g2p_text_to_ids(tp, op, 1024);
+        var ids = n > 0 ? new Int32Array(G2P_MOD.HEAP32.buffer, op, n).slice() : new Int32Array(0);
+        G2P_MOD._free(tp); G2P_MOD._free(op);
+        if (n <= 0) throw new Error('phonemizer returned ' + n);
+        var fp = VOICE_MOD._malloc(FRONT_BYTES.byteLength); VOICE_MOD.HEAPU8.set(new Uint8Array(FRONT_BYTES), fp);
+        var dp = VOICE_MOD._malloc(DEC_BYTES.byteLength); VOICE_MOD.HEAPU8.set(new Uint8Array(DEC_BYTES), dp);
+        var ip = VOICE_MOD._malloc(ids.length * 4); VOICE_MOD.HEAP32.set(ids, ip >> 2);
+        var sr = VOICE_META.sample_rate || 22050;
+        var cap = 20 * sr; var outp = VOICE_MOD._malloc(cap * 4);
+        var rc = VOICE_MOD._snt_voice_synthesize(fp, dp, ip, ids.length, (style && style.lengthScale) || 1.0, outp, cap);
+        [fp, dp, ip].forEach(function (x) { VOICE_MOD._free(x); });
+        if (rc <= 0) throw new Error('synthesize returned ' + rc);
+        var pcm = new Float32Array(rc);
+        pcm.set(VOICE_MOD.HEAPF32.subarray(outp >> 2, (outp >> 2) + rc));
+        VOICE_MOD._free(outp);
+        return { pcm: pcm, sr: sr, ids: n };
+      }
+      function pitchDown(pcm, sr, semitones) {
+        var f = Math.pow(2, semitones / 12);
+        // Resample to f times slower => decoded pitch lower by semitones, duration longer.
+        var outLen = Math.round(pcm.length / f);
+        var out = new Float32Array(outLen);
+        for (var i = 0; i < outLen; i++) {
+          var src = i * f;
+          var i0 = Math.floor(src), i1 = Math.min(i0 + 1, pcm.length - 1);
+          var a = src - i0;
+          out[i] = pcm[i0] * (1 - a) + pcm[i1] * a;
+        }
+        return out;
+      }
+      function wavBlob(pcm, sr) {
+        var b = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(b);
+        function s(o, x) { for (var i = 0; i < x.length; i++) v.setUint8(o + i, x.charCodeAt(i)); }
+        s(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); s(8, 'WAVE'); s(12, 'fmt ');
+        v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true);
+        v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, pcm.length * 2, true);
+        for (var i = 0; i < pcm.length; i++) { var q = Math.max(-1, Math.min(1, pcm[i])); v.setInt16(44 + i * 2, q < 0 ? q * 0x8000 : q * 0x7fff, true); }
+        return new Blob([b], { type: 'audio/wav' });
+      }
+      var voiceRate = 1.0, wavUrl = null;
+      async function doSpeak(text) {
+        if (!text || !text.trim()) { if (engineStatus) engineStatus.textContent = 'Taip teks Melayu dulu'; return; }
+        if (!(await initKapas())) return;
+        stopPlayback(true);
+        if (currentAudioUrl) { URL.revokeObjectURL(currentAudioUrl); currentAudioUrl = null; }
+        progressIdx = 0; setSprite(heroSprite, 'emotions-4');
+        if (engineStatus) engineStatus.textContent = 'Menjana suara...';
+        var vs = document.getElementById('voice-select');
+        var key = (vs && vs.value) || 'katijah';
+        var style = VOICE_STYLES[key] || VOICE_STYLES.katijah;
+        voiceRate = 1.0;
+        try {
+          var t0 = performance.now();
+          var res = synthesize(text.trim(), style);
+          var pcm = shapeVoice(res.pcm, res.sr, style);
+          lastPcm = pcm;
+          var dur = pcm.length / res.sr;
+          var wall = (performance.now() - t0) / 1000;
+          if (rtfBadge) { var sp = rtfBadge.querySelector('span'); if (sp) sp.textContent = 'RTF: ' + (wall / dur).toFixed(2) + 'x'; }
+          if (engineStatus) engineStatus.textContent = 'Sedia - ' + res.ids + ' fonem · ' + dur.toFixed(1) + 's';
+          currentAudioUrl = URL.createObjectURL(wavBlob(pcm, res.sr));
+          audioEl.src = currentAudioUrl;
+          audioEl.load();
+          startPlayback();
+        } catch (err) { if (engineStatus) engineStatus.textContent = 'Error: ' + err.message; console.error(err); }
+      }
+      if (generateBtn) generateBtn.addEventListener('click', function () {
+        var box = document.getElementById('tts-input');
+        doSpeak(box ? box.value : '');
+      });
+      if (wavBtn) wavBtn.addEventListener('click', function () {
+        if (!lastPcm) { if (wavLabel) wavLabel.textContent = 'Jana dulu'; return; }
+        if (wavUrl) URL.revokeObjectURL(wavUrl);
+        wavUrl = URL.createObjectURL(wavBlob(lastPcm, VOICE_META.sample_rate || 22050));
+        var a = document.createElement('a'); a.href = wavUrl; a.download = 'kapas.wav'; a.click();
+      });
+
+      // .WAV button tactile confirmation with starry-eyes mascot icon
+      var wavBtn = document.getElementById('wav-btn');
+      var wavIcon = document.getElementById('wav-icon');
+      var wavLabel = document.getElementById('wav-label');
+      if (wavBtn && wavLabel) {
+        wavBtn.addEventListener('click', function () {
+          if (wavIcon) wavIcon.classList.add('hidden');
+          if (wavMascotIcon) {
+            wavMascotIcon.classList.remove('hidden');
+            setSprite(wavMascotIcon, 'emotions-2');
+          }
+          wavLabel.textContent = 'kapas.wav ready';
+          setTimeout(function () {
+            if (wavIcon) wavIcon.classList.remove('hidden');
+            if (wavMascotIcon) wavMascotIcon.classList.add('hidden');
+            wavLabel.textContent = '.WAV';
+          }, 1600);
+        });
+      }
+
+      // Code Tabs (JavaScript / Python)
+      var tabs = document.querySelectorAll('.code-tab');
+      var panels = [
+        document.getElementById('panel-js'),
+        document.getElementById('panel-py')
+      ];
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          tabs.forEach(function (t) {
+            var isTarget = t === tab;
+            t.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+            t.setAttribute('tabindex', isTarget ? '0' : '-1');
+            if (isTarget) {
+              t.classList.add('bg-terracotta-cta', 'text-on-cta');
+              t.classList.remove('text-code-text/80');
+            } else {
+              t.classList.remove('bg-terracotta-cta', 'text-on-cta');
+              t.classList.add('text-code-text/80');
+            }
+          });
+          var targetPanelId = tab.getAttribute('aria-controls');
+          panels.forEach(function (panel) {
+            if (!panel) return;
+            if (panel.id === targetPanelId) {
+              panel.removeAttribute('hidden');
+            } else {
+              panel.setAttribute('hidden', '');
+            }
+          });
+        });
+      });
+
+      // Copy Code Button with Cool Mascot Icon swap when copied
+      var copyBtn = document.getElementById('copy-code-btn');
+      var copyIcon = document.getElementById('copy-code-icon');
+      var copyMascotWrap = document.getElementById('copy-mascot-icon');
+      var copyLabel = document.getElementById('copy-code-label');
+      if (copyBtn && copyLabel) {
+        copyBtn.addEventListener('click', function () {
+          var activePanel = panels.find(function (p) { return p && !p.hasAttribute('hidden'); });
+          var text = activePanel ? activePanel.innerText.trim() : '';
+          if (navigator.clipboard && navigator.clipboard.writeText && text) {
+            navigator.clipboard.writeText(text).catch(function () {});
+          }
+          if (copyIcon) copyIcon.classList.add('hidden');
+          if (copyMascotWrap) {
+            copyMascotWrap.classList.remove('hidden');
+            copyMascotWrap.classList.add('inline-flex');
+            setSprite(copyMascotSprite, 'emotions-8');
+          }
+          copyLabel.textContent = 'Copied!';
+          setTimeout(function () {
+            if (copyIcon) copyIcon.classList.remove('hidden');
+            if (copyMascotWrap) {
+              copyMascotWrap.classList.add('hidden');
+              copyMascotWrap.classList.remove('inline-flex');
+            }
+            copyLabel.textContent = 'Copy';
+          }, 1600);
+        });
+      }
+    })();
+  </script>
+
+
+<script src="voice/snt_g2p.js?v=0.2.4"></script>
+<script src="voice/snt_voice.js?v=0.2.4"></script>
+</body></html>
