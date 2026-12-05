@@ -268,6 +268,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
        pointer-events: none;
        z-index: 1;
      }
+
+/* Kapas space: cotton mascots stay small, far apart, lightweight. */
+.space-bg { opacity: 0.36; }
+.space-rocket { width: 72px !important; height: 72px !important; top: 7% !important; right: 3% !important; opacity: 0.28 !important; animation: none !important; }
+.space-moon { width: 64px !important; height: 64px !important; top: 42% !important; right: 5% !important; opacity: 0.10 !important; animation: none !important; }
+.space-earth { width: 88px !important; height: 88px !important; bottom: 7% !important; left: 3% !important; opacity: 0.10 !important; animation: none !important; }
+.space-mascot { width: 48px !important; height: 48px !important; opacity: 0.12 !important; mix-blend-mode: normal !important; animation: none !important; filter: saturate(0.8); transform: none !important; }
+.space-mascot-a { top: 3% !important; left: 2% !important; }
+.space-mascot-b { bottom: 3% !important; right: 2% !important; }
+.space-mascot::before { inset: -4px !important; border-width: 1px !important; box-shadow: none !important; }
+.space-mascot::after { bottom: -2px !important; border-width: 1px !important; box-shadow: none !important; }
+
+/* Green report card */
+.green-report-card { margin: 2rem 0 0; padding: 1.25rem; border: 1.5px solid #1E1D1B; border-radius: 1rem; background: rgba(250, 248, 245, 0.94); color: #1E1D1B; }
+.green-report-eyebrow { margin: 0 0 .35rem; font: 600 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; color: #3A7D5C; }
+.green-report-card h2 { margin: 0; font-size: 1.25rem; line-height: 1.25; }
+.green-report-note { margin: .45rem 0 1rem; color: #4b4a47; font-size: .9rem; }
+.green-report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .65rem; margin: 1rem 0; }
+.green-report-grid > div { padding: .75rem; border: 1px solid rgba(30,29,27,.16); border-radius: .75rem; background: rgba(255,255,255,.55); }
+.green-report-grid span { display: block; margin-bottom: .25rem; font-size: .75rem; color: #5c5a55; }
+.green-report-grid strong { font-size: .95rem; line-height: 1.3; }
+.green-report-card details { margin-top: .75rem; border-top: 1px solid rgba(30,29,27,.16); padding-top: .75rem; }
+.green-report-card summary { cursor: pointer; font-weight: 700; }
+.green-report-card table { width: 100%; margin-top: .75rem; border-collapse: collapse; font-size: .88rem; }
+.green-report-card th, .green-report-card td { text-align: left; vertical-align: top; padding: .45rem; border: 1px solid rgba(30,29,27,.14); }
+.green-report-card a { color: #1E1D1B; text-decoration: underline; }
+.green-report-small { margin: .8rem 0 0; color: #5c5a55; font-size: .82rem; }
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-terracotta-tint selection:text-on-surface">
@@ -607,6 +634,48 @@ r.<span class="text-code-text">save</span>(<span class="text-pandan-tint">&#39;s
           </div>
         </section>
       </main>
+
+
+      <!-- Green report card -->
+      <section class="green-report-card" aria-labelledby="green-report-title">
+        <p class="green-report-eyebrow">Self-reported · not certified ESG</p>
+        <h2 id="green-report-title">Kapas TTS green report card</h2>
+        <p class="green-report-note">Green Web Foundation hosting check + CO2.js-ready footprint. Kapas runs on-device; this page is not zero-carbon.</p>
+        <div class="green-report-grid">
+          <div><span>Model</span><strong>Kapas 513,131 parameters</strong></div>
+          <div><span>Weights</span><strong>550,383 B int8</strong></div>
+          <div><span>Original FP16</span><strong>1,026,262 B</strong></div>
+          <div><span>Runtime</span><strong>On-device WASM</strong></div>
+          <div><span>Offline after load</span><strong>Yes</strong></div>
+          <div><span>Cloud TTS inference</span><strong>No</strong></div>
+          <div><span>Cold transfer</span><strong>~953 KB measured</strong></div>
+          <div><span>Raw resources</span><strong>~1.56 MB measured</strong></div>
+          <div><span>JS heap used</span><strong>~11.17 MB measured</strong></div>
+          <div><span>RTF</span><strong>0.28× measured</strong></div>
+        </div>
+        <p class="green-report-note"><strong>Hosting check:</strong> suarify.github.io — green=true (Fastly). Check every asset origin. CO₂e should be generated with CO2.js SWDM v4, not guessed; not independently audited.</p>
+        <p class="green-report-small"><a href="https://www.thegreenwebfoundation.org/green-web-check" target="_blank" rel="noopener noreferrer">Green Web Foundation</a> · <a href="https://developers.thegreenwebfoundation.org/co2js/overview/" target="_blank" rel="noopener noreferrer">CO2.js</a> · <a href="https://carbontxt.org" target="_blank" rel="noopener noreferrer">carbon.txt</a></p>
+        <details>
+          <summary>Power usage</summary>
+          <table>
+            <tbody>
+              <tr><th>kWh per synthesis</th><td>not measured</td></tr>
+              <tr><th>kWh per audio minute</th><td>not measured</td></tr>
+              <tr><th>kWh per 1M characters</th><td>not measured</td></tr>
+              <tr><th>Average watts</th><td>not measured</td></tr>
+              <tr><th>Peak watts</th><td>not measured</td></tr>
+              <tr><th>CPU time</th><td>not measured</td></tr>
+              <tr><th>GPU usage</th><td>not measured</td></tr>
+              <tr><th>RAM / WASM memory</th><td>JS heap measured; total system RAM not measured</td></tr>
+              <tr><th>Hardware</th><td>not specified</td></tr>
+              <tr><th>Energy source</th><td>not assumed; check device/grid</td></tr>
+              <tr><th>Method</th><td>external power meter + baseline, or Chrome Energy/system profiler</td></tr>
+              <tr><th>Scenario</th><td>Kapas GH, cache-disabled fresh load + synthesis, kamarul, 2.87 s audio</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <p class="green-report-small">Not a Green Web Foundation ESG certification. Green hosting ≠ zero carbon; CO₂e estimate ≠ measured kWh; low model size ≠ measured low energy; training emissions unknown.</p>
+      </section>
 
       <!-- Minimalist Bottom Footer -->
       <footer class="flex flex-col gap-md pt-sm pb-lg">
