@@ -285,6 +285,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 .green-co2-win strong { display: block; color: #235C41; font-size: 1.05rem; margin-bottom: .35rem; }
 .green-co2-win span { display: block; font-size: .9rem; line-height: 1.45; }
 
+
+.green-icon { width: 18px; height: 18px; flex: 0 0 auto; margin-right: 6px; vertical-align: -3px; }
+.green-co2-win strong { display: flex; align-items: center; }
+.chrome-metrics { margin-top: .75rem; border-top: 1px solid rgba(30,29,27,.16); padding-top: .75rem; }
+.chrome-metrics summary { cursor: pointer; font-weight: 700; }
+.chrome-metrics table { width: 100%; margin-top: .75rem; border-collapse: collapse; font-size: .84rem; }
+.chrome-metrics th, .chrome-metrics td { text-align: left; vertical-align: top; padding: .45rem; border: 1px solid rgba(30,29,27,.14); }
+.chrome-metrics pre { overflow: auto; padding: .75rem; border-radius: .75rem; background: #1E1D1B; color: #F4F1EA; font-size: .78rem; }
+
 /* Green report card */
 .green-report-card { margin: 2rem 0 0; padding: 1.25rem; border: 1.5px solid #1E1D1B; border-radius: 1rem; background: rgba(250, 248, 245, 0.94); color: #1E1D1B; }
 .green-report-eyebrow { margin: 0 0 .35rem; font: 600 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; color: #3A7D5C; }
@@ -648,7 +657,7 @@ r.<span class="text-code-text">save</span>(<span class="text-pandan-tint">&#39;s
         <p class="green-report-note">Green Web Foundation hosting check + CO2.js-ready footprint. Kapas runs on-device; this page is not zero-carbon.</p>
 
         <div class="green-co2-win">
-          <strong>CO₂ win + small footprint</strong>
+          <strong><svg class="green-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#3A7D5C"/><path d="M7 12.5l3 3 7-7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>CO₂ win + small footprint</strong>
           <span>Kapas keeps the footprint small: <b>550,383 B</b> int8 weights, <b>~953 KB</b> measured cold transfer, <b>on-device synthesis</b>. Smaller downloads can reduce estimated CO₂e; a real CO₂ win needs CO2.js against a baseline, not just small size.</span>
         </div>
         <div class="green-report-grid">
@@ -683,6 +692,46 @@ r.<span class="text-code-text">save</span>(<span class="text-pandan-tint">&#39;s
               <tr><th>Scenario</th><td>Kapas GH, cache-disabled fresh load + synthesis, kamarul, 2.87 s audio</td></tr>
             </tbody>
           </table>
+        </details>
+
+        <details class="chrome-metrics">
+          <summary>Chrome console + RAM over time</summary>
+          <p class="green-report-small">Measured Kapas GH scenario: fresh cache-disabled load + kamarul synthesis. Chrome `performance.memory` is JS heap only, not total RAM; not kWh.</p>
+          <table>
+            <thead><tr><th>Time / event</th><th>Load / runtime</th><th>RAM / JS heap</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>responseEnd</td><td>43 ms</td><td>not captured at this instant</td><td>navigation</td></tr>
+              <tr><td>DOMContentLoaded</td><td>701 ms</td><td>not captured at this instant</td><td>navigation</td></tr>
+              <tr><td>load</td><td>1,367 ms</td><td>not captured at this instant</td><td>navigation</td></tr>
+              <tr><td>before model, ~16.45 s</td><td>model not loaded yet</td><td>7,540,940 B used / 10,620,700 B total</td><td>limit 4,395,630,592 B</td></tr>
+              <tr><td>after fixed 12 s wait, ~28.55 s</td><td>synthesis ready; RTF 0.28×</td><td>11,169,257 B used / 11,970,993 B total</td><td>+3,628,317 B used</td></tr>
+              <tr><td>audio ready</td><td>2.867 s audio</td><td>not total RAM</td><td>71 phonemes</td></tr>
+              <tr><td>after synthesis resources</td><td>16 requests / 953,221 B transfer</td><td>JS heap above</td><td>1,560,135 B raw; DOM 276</td></tr>
+            </tbody>
+          </table>
+          <p class="green-report-small">Not a full continuous memory profile. For RAM-over-time, sample `performance.memory` every second or use Chrome Performance/Memory timeline.</p>
+          <pre>// Chrome console
+const nav = performance.getEntriesByType('navigation')[0];
+const resources = performance.getEntriesByType('resource');
+const mem = performance.memory;
+
+console.table({
+  responseEnd: nav?.responseEnd,
+  domContentLoaded: nav ? nav.domContentLoadedEventEnd - nav.startTime : null,
+  load: nav ? nav.loadEventEnd - nav.startTime : null,
+  usedJSHeapSize: mem?.usedJSHeapSize,
+  totalJSHeapSize: mem?.totalJSHeapSize,
+  jsHeapSizeLimit: mem?.jsHeapSizeLimit,
+  requests: resources.length,
+  transferSize: resources.reduce((sum, e) => sum + (e.transferSize || 0), 0)
+});
+
+// RAM over time, JS heap only:
+setInterval(() => console.table({
+  tMs: Math.round(performance.now()),
+  usedJSHeapSize: performance.memory?.usedJSHeapSize,
+  totalJSHeapSize: performance.memory?.totalJSHeapSize
+}), 1000);</pre>
         </details>
         <p class="green-report-small">Not a Green Web Foundation ESG certification. Green hosting ≠ zero carbon; CO₂e estimate ≠ measured kWh; low model size ≠ measured low energy; training emissions unknown.</p>
       </section>
