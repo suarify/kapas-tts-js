@@ -412,7 +412,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-col items-center text-center gap-md pt-sm">
           <!-- Animated Cotton-Ball Mascot (from sprite sheet) -->
           <div class="relative flex flex-col items-center justify-center mb-xs">
-            <button id="hero-mascot-btn" type="button" aria-label="Kapas TTS mascot &mdash; click to cycle mood" title="Click me!" class="group relative inline-flex items-center justify-center w-28 h-28 rounded-full bg-terracotta-tint border-[1.5px] border-outline tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+            <button id="hero-mascot-btn" type="button" aria-label="Kapas TTS mascot &mdash; moods cycle automatically" title="Auto-cycling moods" class="group relative inline-flex items-center justify-center w-28 h-28 rounded-full bg-surface-container border-[1.5px] border-outline tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
               <span id="hero-mascot-sprite" class="mascot-sprite w-24 h-24 animate-mascot-float" role="img" aria-label="Kapas TTS animated cotton-ball mascot"></span>
             </button>
           </div>
@@ -870,13 +870,15 @@ setInterval(() => console.table({
       var heroMoodIdx = 0;
       var heroBtn = document.getElementById('hero-mascot-btn');
       if (heroBtn && heroSprite) {
-        heroBtn.addEventListener('click', function () {
+        function cycleHeroMood() {
           heroMoodIdx = (heroMoodIdx + 1) % heroMoods.length;
           setSprite(heroSprite, heroMoods[heroMoodIdx]);
           heroSprite.classList.remove('animate-mascot-pop');
           void heroSprite.offsetWidth;
           heroSprite.classList.add('animate-mascot-pop');
-        });
+        }
+        heroBtn.addEventListener('click', cycleHeroMood);
+        window.setInterval(cycleHeroMood, 4000);
       }
 
       // Real model-loading overlay (shown whenever Kapas initializes)
