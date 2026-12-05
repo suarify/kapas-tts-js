@@ -161,10 +161,46 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         transition: none;
       }
       .animate-mascot-float,
-      .animate-mascot-pop {
+      .animate-mascot-pop,
+      .space-mascot {
         animation: none;
       }
     }
+     .space-bg {
+       position: fixed;
+       inset: 0;
+       z-index: 0;
+       pointer-events: none;
+       overflow: hidden;
+       opacity: 0.55;
+     }
+     .space-art {
+       position: absolute;
+       inset: 0;
+       width: 100%;
+       height: 100%;
+     }
+     .space-mascot {
+       position: fixed;
+       z-index: 0;
+       opacity: 0.12;
+       pointer-events: none;
+       filter: saturate(0.75);
+     }
+     .space-mascot-a { top: 8%;  left: 6%;  width: 84px; height: 84px; animation: cosmic-drift-a 18s ease-in-out infinite; }
+     .space-mascot-b { top: 16%; right: 9%; width: 72px; height: 72px; animation: cosmic-drift-b 22s ease-in-out infinite; }
+     .space-mascot-c { bottom: 16%; left: 10%; width: 96px; height: 96px; animation: cosmic-drift-b 26s ease-in-out infinite; }
+     .space-mascot-d { bottom: 9%; right: 7%; width: 78px; height: 78px; animation: cosmic-drift-a 20s ease-in-out infinite; }
+     .space-mascot-e { top: 48%; left: 2%; width: 64px; height: 64px; animation: cosmic-drift-b 24s ease-in-out infinite; }
+     @keyframes cosmic-drift-a {
+       0%, 100% { transform: translate3d(0,0,0) rotate(-7deg); }
+       50% { transform: translate3d(14px,-20px,0) rotate(5deg); }
+     }
+     @keyframes cosmic-drift-b {
+       0%, 100% { transform: translate3d(0,0,0) rotate(6deg); }
+       50% { transform: translate3d(-16px,-14px,0) rotate(-5deg); }
+     }
+     .content-layer { position: relative; z-index: 10; }
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-terracotta-tint selection:text-on-surface">
@@ -190,7 +226,49 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <span id="i18n-en-footerTail">&middot; &lt; 1MB Edge AI</span>
     <span id="i18n-bm-footerTail">&middot; &lt; 1MB Edge AI</span>
   </div>
-  <div class="min-h-[1024px] w-full flex flex-col items-center px-md sm:px-lg py-lg sm:py-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="space-bg" aria-hidden="true">
+    <svg class="space-art" viewBox="0 0 1440 1200" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#1E1D1B" stroke-width="1.2" opacity="0.30">
+        <ellipse cx="210" cy="180" rx="170" ry="58" transform="rotate(-18 210 180)" />
+        <ellipse cx="1240" cy="960" rx="205" ry="72" transform="rotate(20 1240 960)" />
+        <circle cx="720" cy="600" r="430" stroke-dasharray="2 18" />
+        <circle cx="720" cy="600" r="320" stroke-dasharray="1 14" opacity="0.6" />
+      </g>
+      <g fill="#1E1D1B" opacity="0.20">
+        <circle cx="120" cy="90" r="2" /><circle cx="330" cy="140" r="1.6" /><circle cx="520" cy="70" r="2.2" />
+        <circle cx="880" cy="120" r="1.8" /><circle cx="1080" cy="80" r="2.4" /><circle cx="1320" cy="150" r="1.6" />
+        <circle cx="90" cy="420" r="1.8" /><circle cx="380" cy="520" r="2.2" /><circle cx="640" cy="360" r="1.5" />
+        <circle cx="980" cy="430" r="2" /><circle cx="1280" cy="520" r="1.7" /><circle cx="1400" cy="360" r="2.3" />
+        <circle cx="160" cy="760" r="2" /><circle cx="460" cy="880" r="1.6" /><circle cx="760" cy="980" r="2.2" />
+        <circle cx="1040" cy="820" r="1.7" /><circle cx="1180" cy="1080" r="2.1" /><circle cx="1360" cy="900" r="1.5" />
+      </g>
+      <g opacity="0.34" stroke="#D96B43" stroke-width="2" stroke-linejoin="round">
+        <path d="M1190 170c30 20 46 52 41 88l-49 22-45-22c-5-36 11-68 41-88z" fill="#FAF8F5" />
+        <circle cx="1190" cy="224" r="12" fill="#E6F3EC" />
+        <path d="M1142 250l-26 20 26 10M1238 250l26 20-26 10" fill="#FAF8F5" />
+        <path d="M1178 282c-9 22-6 42 12 60 18-18 21-38 12-60z" fill="#D96B43" stroke="none" opacity="0.7" />
+      </g>
+      <g opacity="0.30" stroke="#1E1D1B" stroke-width="2">
+        <circle cx="260" cy="1000" r="72" fill="#FAF8F5" />
+        <path d="M204 1008c8 40 32 64 70 64s62-24 70-64" />
+        <rect x="218" y="972" width="84" height="46" rx="22" fill="#E6F3EC" />
+        <circle cx="242" cy="994" r="5" fill="#D96B43" stroke="none" />
+        <circle cx="282" cy="994" r="5" fill="#D96B43" stroke="none" />
+        <path d="M222 1040l-22 34M300 1040l22 34" />
+      </g>
+      <g fill="#D96B43" opacity="0.16">
+        <circle cx="1080" cy="240" r="34" />
+        <circle cx="1080" cy="240" r="52" stroke="#D96B43" stroke-width="1.4" />
+        <circle cx="380" cy="1080" r="24" />
+      </g>
+    </svg>
+    <span class="space-mascot space-mascot-a mascot-sprite" data-sprite="idle-1"></span>
+    <span class="space-mascot space-mascot-b mascot-sprite" data-sprite="emotions-8"></span>
+    <span class="space-mascot space-mascot-c mascot-sprite" data-sprite="jump-2"></span>
+    <span class="space-mascot space-mascot-d mascot-sprite" data-sprite="emotions-3"></span>
+    <span class="space-mascot space-mascot-e mascot-sprite" data-sprite="idle-4"></span>
+  </div>
+  <div class="content-layer min-h-[1024px] w-full flex flex-col items-center px-md sm:px-lg py-lg sm:py-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <div class="w-full max-w-[820px] flex flex-col gap-2xl">
 
       <!-- 1. TOP BRAND BAR & HEADER LOCKUP -->
@@ -592,7 +670,7 @@ r.<span class="text-code-text">save</span>(<span class="text-pandan-tint">&#39;s
       setSprite(copyMascotSprite, 'emotions-8');
       setSprite(wavMascotIcon, 'emotions-2');
 
-      document.querySelectorAll('.chip-mascot').forEach(function (el) {
+      document.querySelectorAll('.chip-mascot, .space-mascot').forEach(function (el) {
         var key = el.getAttribute('data-sprite');
         if (key) setSprite(el, key);
       });
