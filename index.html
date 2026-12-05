@@ -237,6 +237,37 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
      .space-moon { z-index: 1; }
      .space-earth { z-index: 1; }
      .space-mascot-b { right: 14%; }
+     /* Lightweight space background: no inner art, no animations. */
+     .space-bg { opacity: 0.45; }
+     .space-rocket { opacity: 0.45; animation: none; }
+     .space-moon { opacity: 0.16; animation: none; }
+     .space-earth { opacity: 0.14; animation: none; }
+     .space-mascot { opacity: 0.14; animation: none; filter: saturate(0.85); }
+     .space-mascot::before {
+       content: "";
+       position: absolute;
+       inset: -8px;
+       border-radius: 50%;
+       border: 1.5px solid rgba(30, 29, 27, 0.22);
+       background: radial-gradient(circle, transparent 55%, rgba(250, 248, 245, 0.78) 57%, rgba(250, 248, 245, 0.78) 82%, transparent 84%);
+       box-shadow: 0 0 0 2px rgba(250, 248, 245, 0.45), 0 6px 14px rgba(30, 29, 27, 0.08);
+       pointer-events: none;
+       z-index: -1;
+     }
+     .space-mascot::after {
+       content: "";
+       position: absolute;
+       left: 50%;
+       bottom: -4px;
+       transform: translateX(-50%);
+       width: 66%;
+       height: 20%;
+       border-radius: 50% 50% 8px 8px;
+       border: 1.5px solid #1E1D1B;
+       background: #D96B43;
+       pointer-events: none;
+       z-index: 1;
+     }
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-terracotta-tint selection:text-on-surface">
@@ -263,41 +294,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <span id="i18n-bm-footerTail">&middot; &lt; 1MB Edge AI</span>
   </div>
   <div class="space-bg" aria-hidden="true">
-    <svg class="space-art" viewBox="0 0 1440 1200" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <g stroke="#1E1D1B" stroke-width="1.2" opacity="0.30">
-        <ellipse cx="210" cy="180" rx="170" ry="58" transform="rotate(-18 210 180)" />
-        <ellipse cx="1240" cy="960" rx="205" ry="72" transform="rotate(20 1240 960)" />
-        <circle cx="720" cy="600" r="430" stroke-dasharray="2 18" />
-        <circle cx="720" cy="600" r="320" stroke-dasharray="1 14" opacity="0.6" />
-      </g>
-      <g fill="#1E1D1B" opacity="0.20">
-        <circle cx="120" cy="90" r="2" /><circle cx="330" cy="140" r="1.6" /><circle cx="520" cy="70" r="2.2" />
-        <circle cx="880" cy="120" r="1.8" /><circle cx="1080" cy="80" r="2.4" /><circle cx="1320" cy="150" r="1.6" />
-        <circle cx="90" cy="420" r="1.8" /><circle cx="380" cy="520" r="2.2" /><circle cx="640" cy="360" r="1.5" />
-        <circle cx="980" cy="430" r="2" /><circle cx="1280" cy="520" r="1.7" /><circle cx="1400" cy="360" r="2.3" />
-        <circle cx="160" cy="760" r="2" /><circle cx="460" cy="880" r="1.6" /><circle cx="760" cy="980" r="2.2" />
-        <circle cx="1040" cy="820" r="1.7" /><circle cx="1180" cy="1080" r="2.1" /><circle cx="1360" cy="900" r="1.5" />
-      </g>
-      <g opacity="0.34" stroke="#D96B43" stroke-width="2" stroke-linejoin="round">
-        <path d="M1190 170c30 20 46 52 41 88l-49 22-45-22c-5-36 11-68 41-88z" fill="#FAF8F5" />
-        <circle cx="1190" cy="224" r="12" fill="#E6F3EC" />
-        <path d="M1142 250l-26 20 26 10M1238 250l26 20-26 10" fill="#FAF8F5" />
-        <path d="M1178 282c-9 22-6 42 12 60 18-18 21-38 12-60z" fill="#D96B43" stroke="none" opacity="0.7" />
-      </g>
-      <g opacity="0.30" stroke="#1E1D1B" stroke-width="2">
-        <circle cx="260" cy="1000" r="72" fill="#FAF8F5" />
-        <path d="M204 1008c8 40 32 64 70 64s62-24 70-64" />
-        <rect x="218" y="972" width="84" height="46" rx="22" fill="#E6F3EC" />
-        <circle cx="242" cy="994" r="5" fill="#D96B43" stroke="none" />
-        <circle cx="282" cy="994" r="5" fill="#D96B43" stroke="none" />
-        <path d="M222 1040l-22 34M300 1040l22 34" />
-      </g>
-      <g fill="#D96B43" opacity="0.16">
-        <circle cx="1080" cy="240" r="34" />
-        <circle cx="1080" cy="240" r="52" stroke="#D96B43" stroke-width="1.4" />
-        <circle cx="380" cy="1080" r="24" />
-      </g>
-    </svg>
     <svg class="space-rocket" viewBox="0 0 120 120" fill="none" aria-hidden="true">
       <path d="M60 8c21 19 27 44 18 71l-18 8-18-8c-9-27-3-52 18-71z" fill="#FAF8F5" stroke="#1E1D1B" stroke-width="2" />
       <circle cx="60" cy="43" r="8" fill="#E6F3EC" stroke="#1E1D1B" stroke-width="2" />
@@ -320,9 +316,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </svg>
     <span class="space-mascot space-mascot-a mascot-sprite" data-sprite="idle-1"></span>
     <span class="space-mascot space-mascot-b mascot-sprite" data-sprite="emotions-8"></span>
-    <span class="space-mascot space-mascot-c mascot-sprite" data-sprite="jump-2"></span>
-    <span class="space-mascot space-mascot-d mascot-sprite" data-sprite="emotions-3"></span>
-    <span class="space-mascot space-mascot-e mascot-sprite" data-sprite="idle-4"></span>
   </div>
   <div class="content-layer min-h-[1024px] w-full flex flex-col items-center px-md sm:px-lg py-lg sm:py-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <div class="w-full max-w-[820px] flex flex-col gap-2xl">
