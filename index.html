@@ -312,6 +312,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 /* CSS-only hide; markup stays in DOM. */
 .chrome-metrics { display: none !important; }
+
+.kucing-python-note { margin-top: 1rem; padding: 1rem; border: 1.5px solid #1E1D1B; border-radius: 1rem; background: rgba(255,255,255,.62); }
+.kucing-python-note strong { display: block; margin-bottom: .35rem; font-size: 1rem; }
+.kucing-python-note p { margin: .25rem 0; font-size: .88rem; line-height: 1.45; }
+.kucing-python-note a { color: #1E1D1B; text-decoration: underline; }
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-terracotta-tint selection:text-on-surface">
@@ -648,6 +653,15 @@ r.<span class="text-code-text">save</span>(<span class="text-pandan-tint">&#39;s
               </div>
               <span class="font-mono text-mono-sm text-on-surface-variant break-all" data-design-text-token="mono-sm">npm i @suarify/kapas-tts</span>
             </a>
+
+
+          <section class="kucing-python-note" aria-labelledby="kucing-python-title">
+            <strong id="kucing-python-title">Kucing TTS · native Python ONNX</strong>
+            <p>Sibling Suarify Malay voice, tested with ONNX Runtime in Python — no Node bridge. Official Python front end + int8 ONNX: <b>3.65M params</b>, <b>8.06 MB</b>, <b>24 kHz</b>.</p>
+            <p>Verified output: <b>hello_python.wav</b>, 3.12 s, 75,000 samples. Uses <code>Elena("onnx/model_quantized.onnx")</code>.</p>
+            <p><a href="https://github.com/suarify/kucing-tts-js" target="_blank" rel="noopener noreferrer">Kucing GitHub</a> · <a href="https://huggingface.co/Suarify/kucing-tts-elena-0.2" target="_blank" rel="noopener noreferrer">Elena model card</a></p>
+          </section>
+
           </div>
         </section>
       </main>
