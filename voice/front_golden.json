@@ -1,0 +1,317 @@
+{
+ "duration_checkpoint": "local_render/duration.pt",
+ "acoustic_checkpoint": "local_render/acoustic.pt",
+ "id_source": {
+  "kind": "piper",
+  "model": "ms-teacher.onnx",
+  "text": "Apa khabar? Saya dari Malaysia."
+ },
+ "dims": {
+  "d_vocab": 161,
+  "d_hidden": 32,
+  "d_depth": 3,
+  "d_kernel": 5,
+  "d_max_tokens": 351,
+  "d_max_duration": 80,
+  "a_vocab": 161,
+  "a_hidden": 48,
+  "a_token_depth": 3,
+  "a_depth": 3,
+  "a_kernel": 5,
+  "a_out_channels": 192,
+  "adapter_mode": 0,
+  "adapter_kernel": 0,
+  "adapter_rank": 0,
+  "weight_floats": 198154
+ },
+ "n_tokens": 72,
+ "frames": 208,
+ "frames_ls125": 258,
+ "tensors": [
+  {
+   "name": "embedding.weight",
+   "offset": 0,
+   "floats": 5152
+  },
+  {
+   "name": "input_proj.weight",
+   "offset": 5152,
+   "floats": 1120
+  },
+  {
+   "name": "input_proj.bias",
+   "offset": 6272,
+   "floats": 32
+  },
+  {
+   "name": "blocks.0.scale",
+   "offset": 6304,
+   "floats": 1
+  },
+  {
+   "name": "blocks.0.net.0.weight",
+   "offset": 6305,
+   "floats": 5120
+  },
+  {
+   "name": "blocks.0.net.0.bias",
+   "offset": 11425,
+   "floats": 32
+  },
+  {
+   "name": "blocks.0.net.2.weight",
+   "offset": 11457,
+   "floats": 5120
+  },
+  {
+   "name": "blocks.0.net.2.bias",
+   "offset": 16577,
+   "floats": 32
+  },
+  {
+   "name": "blocks.1.scale",
+   "offset": 16609,
+   "floats": 1
+  },
+  {
+   "name": "blocks.1.net.0.weight",
+   "offset": 16610,
+   "floats": 5120
+  },
+  {
+   "name": "blocks.1.net.0.bias",
+   "offset": 21730,
+   "floats": 32
+  },
+  {
+   "name": "blocks.1.net.2.weight",
+   "offset": 21762,
+   "floats": 5120
+  },
+  {
+   "name": "blocks.1.net.2.bias",
+   "offset": 26882,
+   "floats": 32
+  },
+  {
+   "name": "blocks.2.scale",
+   "offset": 26914,
+   "floats": 1
+  },
+  {
+   "name": "blocks.2.net.0.weight",
+   "offset": 26915,
+   "floats": 5120
+  },
+  {
+   "name": "blocks.2.net.0.bias",
+   "offset": 32035,
+   "floats": 32
+  },
+  {
+   "name": "blocks.2.net.2.weight",
+   "offset": 32067,
+   "floats": 5120
+  },
+  {
+   "name": "blocks.2.net.2.bias",
+   "offset": 37187,
+   "floats": 32
+  },
+  {
+   "name": "output.weight",
+   "offset": 37219,
+   "floats": 32
+  },
+  {
+   "name": "output.bias",
+   "offset": 37251,
+   "floats": 1
+  },
+  {
+   "name": "embedding.weight",
+   "offset": 37252,
+   "floats": 7728
+  },
+  {
+   "name": "token_input_proj.weight",
+   "offset": 44980,
+   "floats": 2400
+  },
+  {
+   "name": "token_input_proj.bias",
+   "offset": 47380,
+   "floats": 48
+  },
+  {
+   "name": "token_blocks.0.scale",
+   "offset": 47428,
+   "floats": 1
+  },
+  {
+   "name": "token_blocks.0.net.0.weight",
+   "offset": 47429,
+   "floats": 11520
+  },
+  {
+   "name": "token_blocks.0.net.0.bias",
+   "offset": 58949,
+   "floats": 48
+  },
+  {
+   "name": "token_blocks.0.net.2.weight",
+   "offset": 58997,
+   "floats": 11520
+  },
+  {
+   "name": "token_blocks.0.net.2.bias",
+   "offset": 70517,
+   "floats": 48
+  },
+  {
+   "name": "token_blocks.1.scale",
+   "offset": 70565,
+   "floats": 1
+  },
+  {
+   "name": "token_blocks.1.net.0.weight",
+   "offset": 70566,
+   "floats": 11520
+  },
+  {
+   "name": "token_blocks.1.net.0.bias",
+   "offset": 82086,
+   "floats": 48
+  },
+  {
+   "name": "token_blocks.1.net.2.weight",
+   "offset": 82134,
+   "floats": 11520
+  },
+  {
+   "name": "token_blocks.1.net.2.bias",
+   "offset": 93654,
+   "floats": 48
+  },
+  {
+   "name": "token_blocks.2.scale",
+   "offset": 93702,
+   "floats": 1
+  },
+  {
+   "name": "token_blocks.2.net.0.weight",
+   "offset": 93703,
+   "floats": 11520
+  },
+  {
+   "name": "token_blocks.2.net.0.bias",
+   "offset": 105223,
+   "floats": 48
+  },
+  {
+   "name": "token_blocks.2.net.2.weight",
+   "offset": 105271,
+   "floats": 11520
+  },
+  {
+   "name": "token_blocks.2.net.2.bias",
+   "offset": 116791,
+   "floats": 48
+  },
+  {
+   "name": "frame_input_proj.weight",
+   "offset": 116839,
+   "floats": 2448
+  },
+  {
+   "name": "frame_input_proj.bias",
+   "offset": 119287,
+   "floats": 48
+  },
+  {
+   "name": "frame_blocks.0.scale",
+   "offset": 119335,
+   "floats": 1
+  },
+  {
+   "name": "frame_blocks.0.net.0.weight",
+   "offset": 119336,
+   "floats": 11520
+  },
+  {
+   "name": "frame_blocks.0.net.0.bias",
+   "offset": 130856,
+   "floats": 48
+  },
+  {
+   "name": "frame_blocks.0.net.2.weight",
+   "offset": 130904,
+   "floats": 11520
+  },
+  {
+   "name": "frame_blocks.0.net.2.bias",
+   "offset": 142424,
+   "floats": 48
+  },
+  {
+   "name": "frame_blocks.1.scale",
+   "offset": 142472,
+   "floats": 1
+  },
+  {
+   "name": "frame_blocks.1.net.0.weight",
+   "offset": 142473,
+   "floats": 11520
+  },
+  {
+   "name": "frame_blocks.1.net.0.bias",
+   "offset": 153993,
+   "floats": 48
+  },
+  {
+   "name": "frame_blocks.1.net.2.weight",
+   "offset": 154041,
+   "floats": 11520
+  },
+  {
+   "name": "frame_blocks.1.net.2.bias",
+   "offset": 165561,
+   "floats": 48
+  },
+  {
+   "name": "frame_blocks.2.scale",
+   "offset": 165609,
+   "floats": 1
+  },
+  {
+   "name": "frame_blocks.2.net.0.weight",
+   "offset": 165610,
+   "floats": 11520
+  },
+  {
+   "name": "frame_blocks.2.net.0.bias",
+   "offset": 177130,
+   "floats": 48
+  },
+  {
+   "name": "frame_blocks.2.net.2.weight",
+   "offset": 177178,
+   "floats": 11520
+  },
+  {
+   "name": "frame_blocks.2.net.2.bias",
+   "offset": 188698,
+   "floats": 48
+  },
+  {
+   "name": "output.weight",
+   "offset": 188746,
+   "floats": 9216
+  },
+  {
+   "name": "output.bias",
+   "offset": 197962,
+   "floats": 192
+  }
+ ]
+}
