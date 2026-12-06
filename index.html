@@ -1106,7 +1106,7 @@ setInterval(() => console.table({
         }
       }
       function splitStreamingText(text, maxChunkLength) {
-        var limit = maxChunkLength || 100;
+        var limit = maxChunkLength || 50;
         var out = [];
         String(text).split(/(?<=[.!?…])\s+|\n+/).forEach(function (chunk) {
           chunk = chunk.trim();
@@ -1360,6 +1360,19 @@ setInterval(() => console.table({
         new Float32Array(out.buffer, metaBytes.byteLength, body.length).set(body);
         return out.buffer;
       }
+      // Pre-warm Kapas once after page load; subsequent Jana Suara presses reuse the loaded model.
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          initKapas().then(function (ok) {
+            if (!ok) return;
+            setVoiceLoading(false);
+            window.__kapasStats = window.__kapasStats || {};
+            window.__kapasStats.voiceReadyMs = performance.now();
+            if (typeof updatePerfStats === 'function') updatePerfStats();
+          });
+        }, 0);
+      });
+
       async function initKapas() {
         KapasG2P = window.KapasG2P;
         KapasVoice = window.KapasVoice;
@@ -1464,7 +1477,7 @@ setInterval(() => console.table({
         var style = VOICE_STYLES[key] || VOICE_STYLES.katijah;
         voiceRate = 1.0;
         var streamMode = (document.getElementById('stream-mode') && document.getElementById('stream-mode').value) || 'stream';
-        var streamChunks = (streamMode === 'non-stream') ? [text.trim()] : splitStreamingText(text.trim(), 100);
+        var streamChunks = (streamMode === 'non-stream') ? [text.trim()] : splitStreamingText(text.trim(), 50);
         try {
           await nextTick();
           var t0 = performance.now();
