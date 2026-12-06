@@ -380,6 +380,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 #tts-input, #tts-input::placeholder { font-family:"Plus Jakarta Sans",sans-serif; font-style:normal; font-weight:700; letter-spacing:-0.01em; text-transform:none; text-decoration:none !important; -webkit-text-decoration:none; font-variant-ligatures:none; }
 #tts-input::placeholder { color:#6E6A63; opacity:1; }
 #speech-loading-sub, #speech-loading-detail, #loading-subtitle, #loading-detail { display:none !important; }
+.kapas-info-btn { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:999px; border:1.5px solid #1E1D1B; background:#FAF8F5; color:#1E1D1B; margin:4px auto 0; cursor:pointer; }
+.kapas-info-btn .material-symbols-outlined { font-size:19px; }
+.kapas-info-modal { max-width:min(640px,calc(100vw - 24px)); width:100%; padding:0; border:1.5px solid #1E1D1B; border-radius:16px; background:#FAF8F5; color:#1E1D1B; box-shadow:4px 4px 0 #E2DDD0; }
+.kapas-info-modal::backdrop { background:rgba(30,29,27,.45); }
+.kapas-info-card { padding:20px; }
+.kapas-info-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.kapas-info-eyebrow { margin:0 0 4px; font-size:12px; font-weight:700; color:#6E6A63; }
+.kapas-info-card h2 { margin:0; font-family:"Plus Jakarta Sans",sans-serif; font-size:22px; }
+.kapas-info-close { border:1.5px solid #1E1D1B; border-radius:999px; background:#fff; padding:4px 10px; cursor:pointer; }
+.kapas-info-list { margin:14px 0 0; padding-left:20px; line-height:1.5; font-size:14px; }
+.kapas-info-list li { margin:8px 0; }
   </style>
 </head>
 
@@ -506,6 +517,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg" data-i18n="heroSubtitle">
               Suara Bahasa Melayu sehalus kapas, seringan 1MB.
             </p>
+            <button id="kapas-info-btn" class="kapas-info-btn" type="button" aria-label="More Kapas info" title="More Kapas info" aria-haspopup="dialog" aria-controls="kapas-info-modal" aria-expanded="false">
+              <span class="material-symbols-outlined" aria-hidden="true">info</span>
+            </button>
           </div>
 
           <!-- 3 Compact Monospace Pill Badges -->
@@ -1866,6 +1880,40 @@ setInterval(() => console.table({
   </script>
 
 
+<dialog id="kapas-info-modal" class="kapas-info-modal" aria-labelledby="kapas-info-title">
+  <div class="kapas-info-card">
+    <div class="kapas-info-head">
+      <div><p class="kapas-info-eyebrow">Suarify · Kapas TTS</p><h2 id="kapas-info-title">Kapas TTS — tiny Malay voice</h2></div>
+      <button id="kapas-info-close" class="kapas-info-close" type="button" aria-label="Close info">close</button>
+    </div>
+    <p>Kapas is the smallest Malay TTS voice: tiny, <b>Malay-only</b>, <b>&lt;1MB model</b>, <b>MIT purely</b>, on-device WebAssembly, no cloud server.</p>
+    <ul class="kapas-info-list">
+      <li><b>Only Bahasa Melayu</b> — no English mixed in, no code-switching; `espeak ms`.</li>
+      <li><b>Tiny footprint</b> — <b>513,131 parameters</b>; <b>550,383 B int8 `weights.q8h.bin`</b>; `roota.raw-mixed.v1`.</li>
+      <li><b>&lt;1MB model</b> + measured cold page transfer <b>~953 KB</b>; full raw browser resources can be higher (~1.56 MB measured); not total RAM or total device energy.</li>
+      <li><b>MIT purely</b> — MIT license for code + weights; no GPL runtime; no `sano`; not affiliated with any company.</li>
+      <li><b>On-device</b> — `KapasG2P` + `KapasVoice` `snt_*` WASM; no cloud TTS inference; no server required; offline after model assets load.</li>
+      <li><b>Malay voices</b> — `katijah`, `kamarul`, `aina`, `hakim`, `manja`, `radio`; `kamarul` pitch `-4`; no extra languages.</li>
+      <li><b>Streaming</b> — chunked partial synthesis + gapless WebAudio on this page; total synthesis time still scales with text length; no total-time reduction.</li>
+      <li><b>Edge ready</b> — WASM/no WebGPU; small target for MCU/ESP32-style use; actual `RTF`, `kWh`, CPU, RAM must be measured on hardware.</li>
+      <li><b>Not certified</b> — not ESG-certified; not zero-carbon; not independently audited; not space-qualified; not affiliated with any space agency.</li>
+    </ul>
+  </div>
+</dialog>
+<script>
+(function () {
+  var btn = document.getElementById('kapas-info-btn');
+  var modal = document.getElementById('kapas-info-modal');
+  var close = document.getElementById('kapas-info-close');
+  if (!btn || !modal) return;
+  function open() { if (modal.showModal) modal.showModal(); else modal.setAttribute('open', ''); btn.setAttribute('aria-expanded', 'true'); if (close) close.focus(); }
+  function closeModal() { if (modal.close) modal.close(); else modal.removeAttribute('open'); btn.setAttribute('aria-expanded', 'false'); btn.focus(); }
+  btn.addEventListener('click', open);
+  if (close) close.addEventListener('click', closeModal);
+  modal.addEventListener('close', function () { btn.setAttribute('aria-expanded', 'false'); });
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+})();
+</script>
 <script src="voice/snt_g2p.js?v=0.2.4"></script>
 <script src="voice/snt_voice.js?v=0.2.4"></script>
 </body></html>
