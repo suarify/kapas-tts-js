@@ -60,3 +60,13 @@ Self-host `dist/` and `voice/` and point `assetBase` / `voiceFilesBase` at them.
 
 ## License
 GPL-3.0-or-later. See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for the bundled WebAssembly runtime.
+
+## Artwork
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/suarify/kapas-tts-js/main/assets/sprites/idle-1.png" alt="Kapas TTS logo" width="140" />
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/suarify/kapas-tts-js/main/assets/kapas_sheet.png" alt="Kapas TTS full sprite sheet" width="640" />
+</p>
