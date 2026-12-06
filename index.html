@@ -5,11 +5,11 @@
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="shortcut icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="assets/favicon.png">
-  <meta name="description" content="Kapas TTS by Suarify — ultralight Bahasa Melayu TTS with 0.5M parameters (513K). WASM/WebAssembly on-device speech, ONNX-distilled weights, no WebGPU required, offline edge AI.">
+  <meta name="description" content="Kapas TTS by Suarify - ultralight Bahasa Melayu TTS with 0.5M parameters (513K). WASM/WebAssembly on-device speech, ONNX-distilled weights, no WebGPU required, offline edge AI.">
   <meta name="keywords" content="smallest Malay TTS model, ultralight voice model, 0.5M parameter voice model, 513K parameter TTS, sub-million parameter TTS, Malay text to speech, Bahasa Melayu text to speech, Malay voice model, offline Malay TTS, edge device TTS, tiny Malay voice model, micro TTS model, in-browser TTS, on-device speech synthesis, under 1MB TTS, compressed voice weights, int8 voice model, Piper Malay, espeak ms, open source Malay speech, Suarify Kapas, WASM TTS, WebAssembly TTS, WebGPU not required, ONNX model, ONNX teacher distillation, ultralight TTS, ultralight Malay TTS, low power TTS, edge AI, on-device speech, offline speech synthesis, microcontroller TTS, ESP32 TTS, space inspired TTS, angkasa">
-  <meta property="og:title" content="Kapas TTS — smallest Malay voice model by Suarify">
+  <meta property="og:title" content="Kapas TTS - smallest Malay voice model by Suarify">
   <meta property="og:description" content="Ultralight 0.5M-parameter (513K) Bahasa Melayu TTS that runs offline in the browser on edge devices.">
-  <title>Kapas TTS by Suarify &mdash; Offline Bahasa Melayu Edge TTS</title>
+  <title>Kapas TTS by Suarify - Offline Bahasa Melayu Edge TTS</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -404,12 +404,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-terracotta-tint selection:text-on-surface">
   <div id="i18n-data" class="sr-only" aria-hidden="true">
-    <span id="i18n-en-title">Kapas TTS by Suarify &mdash; Offline Bahasa Melayu Edge TTS</span>
-    <span id="i18n-bm-title">Kapas TTS oleh Suarify &mdash; TTS Bahasa Melayu luar talian untuk peranti tepi</span>
+    <span id="i18n-en-title">Kapas TTS by Suarify - Offline Bahasa Melayu Edge TTS</span>
+    <span id="i18n-bm-title">Kapas TTS oleh Suarify - TTS Bahasa Melayu luar talian untuk peranti tepi</span>
     <span id="i18n-en-heroSubtitle">A Malay voice as soft as cotton, as light as 1MB.</span>
     <span id="i18n-bm-heroSubtitle">Suara Bahasa Melayu sehalus kapas, seringan 1MB.</span>
-    <span id="i18n-en-statusWaiting">Waiting — model loads when needed</span>
-    <span id="i18n-bm-statusWaiting">Menunggu — model dimuatkan bila diperlukan</span>
+    <span id="i18n-en-statusWaiting">Waiting - model loads when needed</span>
+    <span id="i18n-bm-statusWaiting">Menunggu - model dimuatkan bila diperlukan</span>
     <span id="i18n-en-generate">Generate Voice</span>
     <span id="i18n-bm-generate">Jana Suara</span>
     <span id="i18n-en-samples">SAMPLES:</span>
@@ -499,7 +499,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-col items-center text-center gap-md pt-sm">
           <!-- Animated Cotton-Ball Mascot (from sprite sheet) -->
           <div class="relative flex flex-col items-center justify-center mb-xs">
-            <button id="hero-mascot-btn" type="button" aria-label="Kapas TTS mascot &mdash; moods cycle automatically" title="Auto-cycling moods" class="group relative inline-flex items-center justify-center w-28 h-28 rounded-full bg-surface-container border-[1.5px] border-outline tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+            <button id="hero-mascot-btn" type="button" aria-label="Kapas TTS mascot - moods cycle automatically" title="Auto-cycling moods" class="group relative inline-flex items-center justify-center w-28 h-28 rounded-full bg-surface-container border-[1.5px] border-outline tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
               <span id="hero-mascot-sprite" class="mascot-sprite w-24 h-24 animate-mascot-float" role="img" aria-label="Kapas TTS animated cotton-ball mascot"></span>
             </button>
           </div>
@@ -576,7 +576,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div class="flex items-center gap-sm">
                 <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Model ready" class="inline-block w-2.5 h-2.5 rounded-full bg-pandan-sage shrink-0"></span>
                 <span id="engine-status" class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm" data-i18n="statusWaiting">
-                  Menunggu — model dimuatkan bila diperlukan
+                  Menunggu - model dimuatkan bila diperlukan
                 </span>
               </div>
               <div class="flex items-center gap-sm">
@@ -623,12 +623,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <div class="flex items-center gap-sm flex-1">
                   <label for="voice-select" class="sr-only">Voice</label>
                   <select id="voice-select" class="w-full sm:w-auto min-w-[240px] rounded-full bg-surface text-on-surface font-body text-body-sm font-medium border-[1.5px] border-outline px-md py-sm tactile-shadow-sm focus:outline-none focus:ring-2 focus:ring-terracotta-clay focus:border-outline">
-                    <option value="katijah">Katijah — suara asal</option>
-                    <option value="kamarul">Kamarul — lebih dalam</option>
-                    <option value="aina">Aina — lebih cerah</option>
-                    <option value="hakim">Hakim — gelap & dalam</option>
-                    <option value="manja">Manja — kecil & manja</option>
-                    <option value="radio">Radio — nada terhad</option>
+                    <option value="katijah">Katijah - suara asal</option>
+                    <option value="kamarul">Kamarul - lebih dalam</option>
+                    <option value="aina">Aina - lebih cerah</option>
+                    <option value="hakim">Hakim - gelap & dalam</option>
+                    <option value="manja">Manja - kecil & manja</option>
+                    <option value="radio">Radio - nada terhad</option>
                   </select>
 
                   <label class="sr-only" for="stream-mode">Streaming mode</label>
@@ -677,17 +677,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <details id="perf-stats" class="perf-stats" aria-label="Performance stats">
             <summary>Perf stats</summary>
             <dl id="perf-stats-list">
-              <dt>TTFB</dt><dd data-perf="ttfb">—</dd>
-              <dt>Load</dt><dd data-perf="load">—</dd>
-              <dt>FCP</dt><dd data-perf="fcp">—</dd>
-              <dt>Voice ready</dt><dd data-perf="voiceReady">—</dd>
-              <dt>First audio</dt><dd data-perf="firstAudio">—</dd>
-              <dt>Synthesis</dt><dd data-perf="synthesis">—</dd>
-              <dt>RTF</dt><dd data-perf="rtf">—</dd>
-              <dt>Transfer</dt><dd data-perf="transfer">—</dd>
-              <dt>Raw</dt><dd data-perf="raw">—</dd>
-              <dt>JS heap</dt><dd data-perf="heap">—</dd>
-              <dt>Requests</dt><dd data-perf="requests">—</dd>
+              <dt>TTFB</dt><dd data-perf="ttfb">-</dd>
+              <dt>Load</dt><dd data-perf="load">-</dd>
+              <dt>FCP</dt><dd data-perf="fcp">-</dd>
+              <dt>Voice ready</dt><dd data-perf="voiceReady">-</dd>
+              <dt>First audio</dt><dd data-perf="firstAudio">-</dd>
+              <dt>Synthesis</dt><dd data-perf="synthesis">-</dd>
+              <dt>RTF</dt><dd data-perf="rtf">-</dd>
+              <dt>Transfer</dt><dd data-perf="transfer">-</dd>
+              <dt>Raw</dt><dd data-perf="raw">-</dd>
+              <dt>JS heap</dt><dd data-perf="heap">-</dd>
+              <dt>Requests</dt><dd data-perf="requests">-</dd>
             </dl>
           </details>
             </footer>
@@ -793,7 +793,7 @@ r.<span class="text-code-text">save</span>(<span class="text-pandan-tint">&#39;s
 
         <div class="green-co2-win">
           <strong><svg class="green-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20C4 10 12 4 20 4c0 8-5 16-14 16Z" fill="#3A7D5C"/><path d="M4 20C9 15 13 11 17 7" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>Small footprint · CO₂ win · lower-energy design</strong>
-          <span>Kapas is tiny: <b>513,131 params</b>, <b>550,383 B int8 weights</b>, <b>~953 KB measured cold transfer</b>, <b>on-device WASM</b>, <b>no cloud TTS inference</b>, <b>offline after load</b>. Smaller download + less cloud + on-device synthesis can lower network, data-center, and cloud-energy use; low-power devices can run smaller workloads with less memory. <b>Actual kWh is not measured; not zero-carbon; not certified ESG.</b> <a href="https://sustainablewebdesign.org/estimating-digital-emissions/" target="_blank" rel="noopener noreferrer">Reliable article: Sustainable Web Design Model — Estimating Digital Emissions</a></span>
+          <span>Kapas is tiny: <b>513,131 params</b>, <b>550,383 B int8 weights</b>, <b>~953 KB measured cold transfer</b>, <b>on-device WASM</b>, <b>no cloud TTS inference</b>, <b>offline after load</b>. Smaller download + less cloud + on-device synthesis can lower network, data-center, and cloud-energy use; low-power devices can run smaller workloads with less memory. <b>Actual kWh is not measured; not zero-carbon; not certified ESG.</b> <a href="https://sustainablewebdesign.org/estimating-digital-emissions/" target="_blank" rel="noopener noreferrer">Reliable article: Sustainable Web Design Model - Estimating Digital Emissions</a></span>
         </div>
         <div class="green-report-grid">
           <div><span>Model</span><strong>Kapas 513,131 parameters</strong></div>
@@ -807,7 +807,7 @@ r.<span class="text-code-text">save</span>(<span class="text-pandan-tint">&#39;s
           <div><span>JS heap used</span><strong>~11.17 MB measured</strong></div>
           <div><span>RTF</span><strong>0.28× measured</strong></div>
         </div>
-        <p class="green-report-note"><strong>Hosting check:</strong> suarify.github.io — green=true (Fastly). Check every asset origin. CO₂e should be generated with CO2.js SWDM v4, not guessed; not independently audited.</p>
+        <p class="green-report-note"><strong>Hosting check:</strong> suarify.github.io - green=true (Fastly). Check every asset origin. CO₂e should be generated with CO2.js SWDM v4, not guessed; not independently audited.</p>
         <p class="green-report-small"><a href="https://www.thegreenwebfoundation.org/green-web-check" target="_blank" rel="noopener noreferrer">Green Web Foundation</a> · <a href="https://developers.thegreenwebfoundation.org/co2js/overview/" target="_blank" rel="noopener noreferrer">CO2.js</a> · <a href="https://carbontxt.org" target="_blank" rel="noopener noreferrer">carbon.txt</a></p>
         <details>
           <summary>Power usage</summary>
@@ -1331,8 +1331,8 @@ setInterval(() => console.table({
 
 
       window.__kapasStats = window.__kapasStats || {};
-      function fmtMs(v) { return (v === null || v === undefined || !isFinite(v)) ? '—' : Math.round(v) + ' ms'; }
-      function fmtBytes(v) { if (!isFinite(v)) return '—'; if (v >= 1048576) return (v/1048576).toFixed(2)+' MB'; if (v >= 1024) return (v/1024).toFixed(1)+' KB'; return Math.round(v)+' B'; }
+      function fmtMs(v) { return (v === null || v === undefined || !isFinite(v)) ? '-' : Math.round(v) + ' ms'; }
+      function fmtBytes(v) { if (!isFinite(v)) return '-'; if (v >= 1048576) return (v/1048576).toFixed(2)+' MB'; if (v >= 1024) return (v/1024).toFixed(1)+' KB'; return Math.round(v)+' B'; }
       function updatePerfStats() {
         var list = document.getElementById('perf-stats-list');
         if (!list) return;
@@ -1358,7 +1358,7 @@ setInterval(() => console.table({
         };
         list.querySelectorAll('[data-perf]').forEach(function(el){
           var k = el.getAttribute('data-perf');
-          if (k === 'rtf') el.textContent = isFinite(vals[k]) ? vals[k].toFixed(2) + 'x' : '—';
+          if (k === 'rtf') el.textContent = isFinite(vals[k]) ? vals[k].toFixed(2) + 'x' : '-';
           else if (k === 'transfer' || k === 'raw' || k === 'heap') el.textContent = fmtBytes(vals[k]);
           else if (k === 'requests') el.textContent = vals[k];
           else el.textContent = fmtMs(vals[k]);
@@ -1366,7 +1366,7 @@ setInterval(() => console.table({
       }
       window.addEventListener('load', function(){ setTimeout(updatePerfStats, 0); });
 
-      // Playback & mouth sync — WebAudio global stream clock; no `<audio>` playQueue, no sliding.
+      // Playback & mouth sync - WebAudio global stream clock; no `<audio>` playQueue, no sliding.
       var isPlaying = false;
       var progressIdx = 0;
       var playTimer = null;
@@ -1883,20 +1883,20 @@ setInterval(() => console.table({
 <dialog id="kapas-info-modal" class="kapas-info-modal" aria-labelledby="kapas-info-title">
   <div class="kapas-info-card">
     <div class="kapas-info-head">
-      <div><p class="kapas-info-eyebrow">Suarify · Kapas TTS</p><h2 id="kapas-info-title">Kapas TTS — tiny Malay voice</h2></div>
+      <div><p class="kapas-info-eyebrow">Suarify · Kapas TTS</p><h2 id="kapas-info-title">Kapas TTS - tiny Malay voice</h2></div>
       <button id="kapas-info-close" class="kapas-info-close" type="button" aria-label="Close info">close</button>
     </div>
     <p>Kapas is the smallest Malay TTS voice: tiny, <b>Malay-only</b>, <b>&lt;1MB model</b>, <b>MIT purely</b>, on-device WebAssembly, no cloud server.</p>
     <ul class="kapas-info-list">
-      <li><b>Only Bahasa Melayu</b> — no English mixed in, no code-switching; `espeak ms`.</li>
-      <li><b>Tiny footprint</b> — <b>513,131 parameters</b>; <b>550,383 B int8 `weights.q8h.bin`</b>; `roota.raw-mixed.v1`.</li>
+      <li><b>Only Bahasa Melayu</b> - no English mixed in, no code-switching; `espeak ms`.</li>
+      <li><b>Tiny footprint</b> - <b>513,131 parameters</b>; <b>550,383 B int8 `weights.q8h.bin`</b>; `roota.raw-mixed.v1`.</li>
       <li><b>&lt;1MB model</b> + measured cold page transfer <b>~953 KB</b>; full raw browser resources can be higher (~1.56 MB measured); not total RAM or total device energy.</li>
-      <li><b>MIT purely</b> — MIT license for code + weights; no GPL runtime; not affiliated with any company.</li>
-      <li><b>On-device</b> — `KapasG2P` + `KapasVoice` `snt_*` WASM; no cloud TTS inference; no server required; offline after model assets load.</li>
-      <li><b>Malay voices</b> — `katijah`, `kamarul`, `aina`, `hakim`, `manja`, `radio`; `kamarul` pitch `-4`; no extra languages.</li>
-      <li><b>Streaming</b> — chunked partial synthesis + gapless WebAudio on this page; total synthesis time still scales with text length; no total-time reduction.</li>
-      <li><b>Edge ready</b> — WASM/no WebGPU; small target for MCU/ESP32-style use; actual `RTF`, `kWh`, CPU, RAM must be measured on hardware.</li>
-      <li><b>Not certified</b> — not ESG-certified; not zero-carbon; not independently audited; not space-qualified; not affiliated with any space agency.</li>
+      <li><b>MIT purely</b> - MIT license for code + weights; no GPL runtime; not affiliated with any company.</li>
+      <li><b>On-device</b> - `KapasG2P` + `KapasVoice` `snt_*` WASM; no cloud TTS inference; no server required; offline after model assets load.</li>
+      <li><b>Malay voices</b> - `katijah`, `kamarul`, `aina`, `hakim`, `manja`, `radio`; `kamarul` pitch `-4`; no extra languages.</li>
+      <li><b>Streaming</b> - chunked partial synthesis + gapless WebAudio on this page; total synthesis time still scales with text length; no total-time reduction.</li>
+      <li><b>Edge ready</b> - WASM/no WebGPU; small target for MCU/ESP32-style use; actual `RTF`, `kWh`, CPU, RAM must be measured on hardware.</li>
+      <li><b>Not certified</b> - not ESG-certified; not zero-carbon; not independently audited; not space-qualified; not affiliated with any space agency.</li>
     </ul>
   </div>
 </dialog>
