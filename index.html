@@ -322,8 +322,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 #talking-mascot-sprite { width: 36px !important; height: 36px !important; transform: none !important; transition: none !important; animation: kapas-sprite-blink 160ms step-end infinite !important; }
 @keyframes kapas-sprite-blink { 0%,49% { opacity: 1; } 50%,100% { opacity: .78; } }
 @media (prefers-reduced-motion: reduce) { #talking-mascot-sprite { animation: none !important; } }
+
+/* Mild speech-loading modal + streaming chunk queue. */
+.speech-loading { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(30,29,27,.28); backdrop-filter: blur(2px); pointer-events: none; }
+.speech-loading.hidden { display: none; }
+.speech-loading-card { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border: 1.5px solid #1E1D1B; border-radius: 16px; background: rgba(250,248,245,.97); color: #1E1D1B; box-shadow: 0 12px 32px rgba(30,29,27,.18); }
+.speech-loading-card strong { display:block; font-size:.95rem; }
+.speech-loading-card small { display:block; color:#5c5a55; font-size:.8rem; margin-top:2px; }
+.speech-loading-sprite { width:32px!important; height:32px!important; }
   </style>
 </head>
+
+  <div id="speech-loading" class="speech-loading hidden" role="status" aria-live="polite" aria-label="Loading Kapas voice">
+    <div class="speech-loading-card">
+      <span class="mascot-sprite speech-loading-sprite" data-sprite="jump-0" aria-hidden="true"></span>
+      <span><strong id="speech-loading-title">Menjana suara…</strong><small id="speech-loading-sub">Memuatkan model Kapas</small></span>
+    </div>
+  </div>
+
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-terracotta-tint selection:text-on-surface">
   <div id="i18n-data" class="sr-only" aria-hidden="true">
     <span id="i18n-en-title">Kapas TTS by Suarify &mdash; Offline Bahasa Melayu Edge TTS</span>
@@ -999,6 +1015,70 @@ setInterval(() => console.table({
         });
       }
 
+
+      function showSpeechLoading(title, sub) {
+        var el = document.getElementById('speech-loading');
+        if (!el) return;
+        var t = document.getElementById('speech-loading-title');
+        var s = document.getElementById('speech-loading-sub');
+        if (t) t.textContent = title || 'Menjana suara…';
+        if (s) s.textContent = sub || 'Model Kapas sedang berfungsi';
+        el.classList.remove('hidden');
+        var sprite = el.querySelector('.speech-loading-sprite');
+        if (sprite && typeof setSprite === 'function') setSprite(sprite, 'jump-0');
+      }
+      function hideSpeechLoading() {
+        var el = document.getElementById('speech-loading');
+        if (el) el.classList.add('hidden');
+      }
+
+      // Streaming-style chunked synthesis queue.
+      var playQueue = [];
+      var lastPcmParts = [];
+      function rebuildLastPcm(sr) {
+        var total = 0;
+        lastPcmParts.forEach(function (p) { total += p.length; });
+        var out = new Float32Array(total), off = 0;
+        lastPcmParts.forEach(function (p) { out.set(p, off); off += p.length; });
+        lastPcm = out;
+        return out;
+      }
+      function queueAudioChunk(pcm, sr) {
+        var url = URL.createObjectURL(wavBlob(pcm, sr));
+        if (playQueue.length === 0 && (audioEl.paused || !audioEl.src)) {
+          if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+          currentAudioUrl = url;
+          audioEl.src = url;
+          audioEl.load();
+          startPlayback();
+        } else {
+          playQueue.push(url);
+        }
+      }
+      function splitStreamingText(text) {
+        var parts = [], buf = '';
+        var chunks = String(text).split(/(?<=[.!?…])\s+|\n+/);
+        chunks.forEach(function (chunk) {
+          chunk = chunk.trim();
+          if (!chunk) return;
+          if ((buf + ' ' + chunk).trim().length > 180 && buf) { parts.push(buf); buf = chunk; }
+          else buf = (buf + ' ' + chunk).trim();
+        });
+        if (buf) parts.push(buf);
+        // If one long sentence, split at commas/semicolons for streaming start.
+        var out = [];
+        parts.forEach(function (part) {
+          if (part.length <= 220) { out.push(part); return; }
+          var sub = part.split(/[,;]\s*/), b = '';
+          sub.forEach(function (s) {
+            if ((b + ', ' + s).trim().length > 160 && b) { out.push(b); b = s; }
+            else b = (b + ', ' + s).trim();
+          });
+          if (b) out.push(b);
+        });
+        return out.length ? out : [String(text).trim()];
+      }
+
       // Playback & Mouth Lip-Sync Animation — driven by the real audio element
       var isPlaying = false;
       var progressIdx = 0;
@@ -1048,6 +1128,7 @@ setInterval(() => console.table({
       }
 
       function stopPlayback(reset) {
+        playQueue = [];
         audioEl.pause();
         if (reset) { try { audioEl.currentTime = 0; } catch (e) {} }
         if (playTimer) { clearInterval(playTimer); playTimer = null; }
@@ -1079,6 +1160,7 @@ setInterval(() => console.table({
       audioEl.addEventListener('ended', function () {
         setPlaybackUI(false);
         if (playTimer) { clearInterval(playTimer); playTimer = null; }
+        if (playQueue.length) { var next = playQueue.shift(); if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl); currentAudioUrl = next; audioEl.src = next; audioEl.play(); return; }
         progressIdx = bars.length - 1;
         updateBars(progressIdx);
         setSpriteBlink(talkingSprite, 'mouth-0', 36);
@@ -1269,30 +1351,45 @@ setInterval(() => console.table({
       var voiceRate = 1.0, wavUrl = null;
       async function doSpeak(text) {
         if (!text || !text.trim()) { if (engineStatus) engineStatus.textContent = 'Taip teks Melayu dulu'; return; }
-        if (!(await initKapas())) return;
+        showSpeechLoading('Menjana suara…', 'Memuatkan model Kapas');
+        if (!(await initKapas())) { hideSpeechLoading(); return; }
+        showSpeechLoading('Menjana suara…', 'Streaming chunk pertama…');
         stopPlayback(true);
         if (currentAudioUrl) { URL.revokeObjectURL(currentAudioUrl); currentAudioUrl = null; }
+        playQueue = []; lastPcmParts = [];
         progressIdx = 0; setSprite(heroSprite, 'emotions-4');
         if (engineStatus) engineStatus.textContent = 'Menjana suara...';
         var vs = document.getElementById('voice-select');
         var key = (vs && vs.value) || 'katijah';
         var style = VOICE_STYLES[key] || VOICE_STYLES.katijah;
         voiceRate = 1.0;
+        var streamChunks = splitStreamingText(text.trim());
         try {
           var t0 = performance.now();
-          var res = synthesize(text.trim(), style);
-          var pcm = shapeVoice(res.pcm, res.sr, style);
-          lastPcm = pcm;
-          var dur = pcm.length / res.sr;
+          var totalSamples = 0, totalIds = 0;
+          for (var i = 0; i < streamChunks.length; i++) {
+            var res = synthesize(streamChunks[i], style);
+            var pcm = shapeVoice(res.pcm, res.sr, style);
+            lastPcmParts.push(pcm);
+            rebuildLastPcm(res.sr);
+            totalSamples += pcm.length; totalIds += res.ids;
+            queueAudioChunk(pcm, res.sr);
+            if (i === 0) {
+              hideSpeechLoading();
+              if (engineStatus) engineStatus.textContent = 'Menjana… streaming ' + streamChunks.length + ' bahagian';
+            }
+          }
+          var sr = (VOICE_META.sample_rate || 22050);
+          var dur = totalSamples / sr;
           var wall = (performance.now() - t0) / 1000;
           if (rtfBadge) { var sp = rtfBadge.querySelector('span'); if (sp) sp.textContent = 'RTF: ' + (wall / dur).toFixed(2) + 'x'; }
-          if (engineStatus) engineStatus.textContent = 'Sedia - ' + res.ids + ' fonem · ' + dur.toFixed(1) + 's';
-          currentAudioUrl = URL.createObjectURL(wavBlob(pcm, res.sr));
-          audioEl.src = currentAudioUrl;
-          audioEl.load();
-          startPlayback();
-        } catch (err) { if (engineStatus) engineStatus.textContent = 'Error: ' + err.message; console.error(err); }
+          if (engineStatus) engineStatus.textContent = 'Sedia - ' + totalIds + ' fonem · ' + dur.toFixed(1) + 's · stream';
+        } catch (err) {
+          hideSpeechLoading();
+          if (engineStatus) engineStatus.textContent = 'Error: ' + err.message; console.error(err);
+        }
       }
+
       if (generateBtn) generateBtn.addEventListener('click', function () {
         var box = document.getElementById('tts-input');
         doSpeak(box ? box.value : '');
