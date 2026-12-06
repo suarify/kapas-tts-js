@@ -85,3 +85,16 @@ Self-host `dist/` and `voice/` and point `assetBase` / `voiceFilesBase` at them.
 ## Keywords
 
 `Kapas`, `Kapas TTS`, `KapasTTS`, `KapasG2P`, `KapasVoice`, `Suarify`, `Suari-fai`, `smallest Malay TTS`, `lightest Malay TTS`, `tiny Malay TTS`, `ultralight`, `low power`, `MCU/ESP32 TTS`, `Malay-only`, `Bahasa Melayu`, `Malay text to speech`, `no code-switching`, `offline Malay TTS`, `on-device TTS`, `WebAssembly`, `WASM`, `snt_*`, `MIT`, `MIT weights`, `no GPL`, `@suarify/kapas-tts`, `kapas-tts-js`, `kapas-tts-py`, `513131`, `550383`, `weights.q8h.bin`, `roota.raw-mixed.v1`, `<1MB model`, `espeak ms`, `num_symbols=256`, `no id remap`, `22050`, `hop 256`, `katijah`, `kamarul`, `aina`, `hakim`, `manja`, `radio`, `kamarul pitch -4`, `streaming`, `gapless`, `maxChunkLength`, `kapas.wav`, `Jana Suara`, `Assalamualaikum`, `nasi lemak`, `nasi lemak ada harga istimewa.`, `Notifikasi Kota Pintar`, `angkasa`, `not affiliated`, `not space-qualified`, `not certified`.
+
+## Quality + speed
+
+No published Kapas **CER**, **WER**, **UTMOS**, or apples-to-apples speed table against other TTS is included; `UTMOS` is a naturalness score, not CER/WER. `CER`, `WER`, `UTMOS`, hardware power, and other-TTS speed are **not measured here**. `RTF` is synthesis time / generated audio, not speech accuracy. This Kapas page reports measured `RTF ~0.23-0.30x`, `synthesisMs`, `ttfaMs`, `firstAudioMs`, `streamUnderruns`, `numChunks`, `totalSamples`, and **no total-time reduction**; it is not a `CER/WER` claim. To compare `Kapas`, `Kucing`, `Kecil`, `Piper`, `ESP32`, or any other TTS honestly, use the same Malay test set, reference transcript, text normalization, voice, sample rate, hardware, warmup, and baseline; report `CER`, `WER`, `UTMOS` if measured, `TTFA`, `RTF`, total synthesis, model size, RAM, and kWh separately; do not claim `CER=0`, `WER=0`, `UTMOS`, zero-kWh, or equal quality from model size alone.
+
+## Sample audio
+
+Generated with the MIT Kapas JS core; no cloud inference claim.
+
+- `katijah` original voice, `katijah-01.wav`: <audio controls src="https://raw.githubusercontent.com/suarify/kapas-tts-js/main/samples/katijah-01.wav"></audio> [download katijah-01.wav](https://raw.githubusercontent.com/suarify/kapas-tts-js/main/samples/katijah-01.wav)
+- `kamarul` lower-pitch voice, `kamarul-01.wav`: <audio controls src="https://raw.githubusercontent.com/suarify/kapas-tts-js/main/samples/kamarul-01.wav"></audio> [download kamarul-01.wav](https://raw.githubusercontent.com/suarify/kapas-tts-js/main/samples/kamarul-01.wav)
+
+All sample files: [samples/](https://github.com/suarify/kapas-tts-js/tree/main/samples) · [samples.json](https://raw.githubusercontent.com/suarify/kapas-tts-js/main/samples/samples.json)
