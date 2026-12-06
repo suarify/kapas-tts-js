@@ -368,6 +368,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   margin: auto !important; border-radius: 9999px !important;
   mix-blend-mode: normal !important;
 }
+
+.speech-loading-progress { display:block; width:180px; height:6px; border-radius:999px; background:rgba(30,29,27,.16); overflow:hidden; margin-top:8px; }
+.speech-loading-progress-bar { display:block; height:100%; width:12%; border-radius:999px; background:#D96B43; transition:width 150ms ease; }
+.speech-loading-detail { display:block; margin-top:4px; color:#5c5a55; font-size:.72rem; }
   </style>
 </head>
 
@@ -375,7 +379,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="speech-loading-card">
       <span class="mascot-sprite speech-loading-sprite" data-sprite="jump-0" aria-hidden="true"></span>
       <span class="speech-loading-indicator" aria-hidden="true"></span>
-      <span><strong id="speech-loading-title">Menjana suara…</strong><small id="speech-loading-sub">Memuatkan model Kapas</small></span>
+      <span><strong id="speech-loading-title">Menjana suara…</strong><small id="speech-loading-sub">Memuatkan model Kapas</small><span class="speech-loading-progress"><span id="speech-loading-progress-bar" class="speech-loading-progress-bar"></span></span><small id="speech-loading-detail" class="speech-loading-detail"></small></span>
     </div>
   </div>
 
@@ -1029,7 +1033,8 @@ setInterval(() => console.table({
         var a = document.getElementById('loading-subtitle');
         var b = document.getElementById('speech-loading-sub');
         var c = document.getElementById('loading-detail');
-        if (msg) { if (a) a.textContent = msg; if (b) b.textContent = msg; if (c) c.textContent = msg; }
+        var d = document.getElementById('speech-loading-detail');
+        if (msg) { if (a) a.textContent = msg; if (b) b.textContent = msg; if (c) c.textContent = msg; if (d) d.textContent = msg; }
       }
 
       function showModelLoading(pct) {
@@ -1046,6 +1051,8 @@ setInterval(() => console.table({
       }
 
       function setModelLoadingProgress(pct) {
+        var sp = document.getElementById('speech-loading-progress-bar');
+        if (sp) sp.style.width = Math.max(8, Math.min(96, pct)) + '%';
         if (!loadingBar) return;
         loadingBar.style.width = Math.max(8, Math.min(96, pct)) + '%';
       }
@@ -1535,7 +1542,9 @@ setInterval(() => console.table({
           window.__kapasStats.rtf = dur ? (wall / dur) : null;
           if (rtfBadge) { var sp = rtfBadge.querySelector('span'); if (sp) sp.textContent = 'RTF: ' + (wall / dur).toFixed(2) + 'x'; }
           updatePerfStats();
-          if (engineStatus) engineStatus.textContent = 'Sedia - ' + totalIds + ' fonem · ' + dur.toFixed(1) + 's · ' + streamMode;
+          var combinedPcm = rebuildLastPcm(sr);
+          lastPcm = combinedPcm;
+          if (engineStatus) engineStatus.textContent = 'Sedia - ' + totalIds + ' fonem · ' + dur.toFixed(1) + 's · ' + streamMode + ' · WAV ready';
         } catch (err) {
           hideSpeechLoading();
           if (engineStatus) engineStatus.textContent = 'Error: ' + err.message; console.error(err);
