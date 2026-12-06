@@ -330,6 +330,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 .speech-loading-card strong { display:block; font-size:.95rem; }
 .speech-loading-card small { display:block; color:#5c5a55; font-size:.8rem; margin-top:2px; }
 .speech-loading-sprite { width:32px!important; height:32px!important; }
+
+/* Disabled start + stable talking sprite. */
+#play-pause-btn[disabled], #play-pause-btn[aria-disabled="true"] { opacity: .88 !important; cursor: not-allowed !important; }
+#talking-mascot-sprite { opacity: .92; }
+#talking-mascot-sprite.is-disabled { opacity: .88 !important; }
+#talking-mascot-sprite { transition: none !important; animation: kapas-sprite-blink 160ms step-end infinite !important; transform: none !important; }
   </style>
 </head>
 
@@ -574,7 +580,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <!-- Custom Audio Output Bar -->
             <footer class="px-lg py-md bg-surface border-t-[1.5px] border-outline flex flex-wrap sm:flex-nowrap items-center justify-between gap-md">
               <div class="flex items-center gap-md flex-1 min-w-0">
-                <button id="play-pause-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Play or pause synthesized audio" class="inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:bg-terracotta-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                <button id="play-pause-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Play or pause synthesized audio" aria-disabled="true" disabled class="inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:bg-terracotta-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
                   <span id="play-pause-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
                 </button>
 
@@ -925,6 +931,7 @@ setInterval(() => console.table({
 
       setSprite(heroSprite, 'idle-1');
       setSpriteBlink(talkingSprite, 'mouth-0', 36);
+      if (talkingSprite) talkingSprite.classList.add('is-disabled');
       setSprite(loadingSprite, 'jump-0');
       setSprite(copyMascotSprite, 'emotions-8');
       setSprite(wavMascotIcon, 'emotions-2');
@@ -1045,6 +1052,8 @@ setInterval(() => console.table({
       }
       function queueAudioChunk(pcm, sr) {
         var url = URL.createObjectURL(wavBlob(pcm, sr));
+        if (playPauseBtn) { playPauseBtn.disabled = false; playPauseBtn.setAttribute('aria-disabled', 'false'); }
+        if (talkingSprite) talkingSprite.classList.remove('is-disabled');
         if (playQueue.length === 0 && (audioEl.paused || !audioEl.src)) {
           if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
           currentAudioUrl = url;
@@ -1118,7 +1127,7 @@ setInterval(() => console.table({
         progressIdx = Math.min(bars.length - 1, Math.floor((audioEl.currentTime / audioEl.duration) * (bars.length - 1)));
         updateBars(progressIdx);
         var mKey = mouthKeys[progressIdx % mouthKeys.length];
-        setSpriteBlink(talkingSprite, 'mouth-0', 36);
+        setSpriteBlink(talkingSprite, mKey, 36);
         // Keep hero stable; only the small talking sprite blinks.
       }
 
