@@ -336,12 +336,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 #talking-mascot-sprite { opacity: .92; }
 #talking-mascot-sprite.is-disabled { opacity: .88 !important; }
 #talking-mascot-sprite { transition: none !important; animation: kapas-sprite-blink 160ms step-end infinite !important; transform: none !important; }
+
+/* Loading idle + spinner + streaming mode */
+#play-pause-btn.voice-idle, #waveform.voice-idle { opacity: .4 !important; }
+#play-pause-btn.voice-idle[disabled] { opacity: .4 !important; }
+.speech-loading-indicator { width: 16px; height: 16px; border: 2px solid rgba(30,29,27,.22); border-top-color: #D96B43; border-radius: 50%; display: inline-block; animation: speech-loading-spin .8s linear infinite; flex: 0 0 auto; }
+@keyframes speech-loading-spin { to { transform: rotate(360deg); } }
+#stream-mode { border: 1.5px solid #1E1D1B; border-radius: 999px; background: #FAF8F5; padding: .5rem .75rem; font-size: .85rem; }
+#talking-mascot-sprite { transition: none !important; animation: kapas-sprite-blink 160ms step-end infinite !important; transform: none !important; }
   </style>
 </head>
 
   <div id="speech-loading" class="speech-loading hidden" role="status" aria-live="polite" aria-label="Loading Kapas voice">
     <div class="speech-loading-card">
       <span class="mascot-sprite speech-loading-sprite" data-sprite="jump-0" aria-hidden="true"></span>
+      <span class="speech-loading-indicator" aria-hidden="true"></span>
       <span><strong id="speech-loading-title">Menjana suara…</strong><small id="speech-loading-sub">Memuatkan model Kapas</small></span>
     </div>
   </div>
@@ -536,7 +545,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <!-- Quick-Select Sample Prompt Chips with Mascot Icons -->
               <div class="flex flex-wrap items-center gap-sm">
                 <span class="font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs" data-i18n="samples">SAMPLES:</span>
-                <button type="button" data-sample="Assalamualaikum! Notifikasi kecemasan! Sistem pintar kota mengesan kemalangan di Jalan Tunku, pemandu diminta perlahankan kereta dan kamera akan menghubungi pihak berkuasa; nasi lemak got special price." data-mood="cool" class="sample-chip inline-flex items-center gap-xs rounded-full bg-surface text-on-surface border-[1.5px] border-outline pl-sm pr-md py-xs font-label text-label-md hover:bg-terracotta-tint transition-colors duration-press ease-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                <button type="button" data-sample="Assalamualaikum! Notifikasi kecemasan! Sistem pintar kota mengesan kemalangan di Jalan Tunku, pemandu diminta perlahankan kereta dan kamera akan menghubungi pihak berkuasa; nasi lemak ada harga istimewa." data-mood="cool" class="sample-chip inline-flex items-center gap-xs rounded-full bg-surface text-on-surface border-[1.5px] border-outline pl-sm pr-md py-xs font-label text-label-md hover:bg-terracotta-tint transition-colors duration-press ease-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
                   <span class="mascot-sprite chip-mascot w-5 h-5" data-sprite="emotions-5" aria-hidden="true"></span>
                   <span data-design-text-token="label-md">Notifikasi Kota Pintar</span>
                 </button>
@@ -566,6 +575,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     <option value="hakim">Hakim — gelap & dalam</option>
                     <option value="manja">Manja — kecil & manja</option>
                     <option value="radio">Radio — nada terhad</option>
+                  </select>
+
+                  <label class="sr-only" for="stream-mode">Streaming mode</label>
+                  <select id="stream-mode" class="rounded-full bg-surface text-on-surface font-body text-body-sm border-[1.5px] border-outline px-md py-sm tactile-shadow-sm focus:outline-none focus:ring-2 focus:ring-terracotta-clay">
+                    <option value="stream" selected>Streaming</option>
+                    <option value="non-stream">Non-streaming</option>
                   </select>
                 </div>
 
@@ -932,6 +947,7 @@ setInterval(() => console.table({
       setSprite(heroSprite, 'idle-1');
       setSpriteBlink(talkingSprite, 'mouth-0', 36);
       if (talkingSprite) talkingSprite.classList.add('is-disabled');
+      setVoiceLoading(true);
       setSprite(loadingSprite, 'jump-0');
       setSprite(copyMascotSprite, 'emotions-8');
       setSprite(wavMascotIcon, 'emotions-2');
@@ -1086,6 +1102,14 @@ setInterval(() => console.table({
           if (b) out.push(b);
         });
         return out.length ? out : [String(text).trim()];
+      }
+
+      function streamModeLabel() { return ((document.getElementById('stream-mode') || {}).value === 'non-stream') ? 'Non-streaming…' : 'Streaming chunk pertama…'; }
+      function setVoiceLoading(on) {
+        var p = document.getElementById('play-pause-btn');
+        var w = document.getElementById('waveform');
+        if (p) { p.classList.toggle('voice-idle', !!on); p.disabled = true; p.setAttribute('aria-disabled', 'true'); }
+        if (w) w.classList.toggle('voice-idle', !!on);
       }
 
       // Playback & Mouth Lip-Sync Animation — driven by the real audio element
@@ -1361,8 +1385,11 @@ setInterval(() => console.table({
       async function doSpeak(text) {
         if (!text || !text.trim()) { if (engineStatus) engineStatus.textContent = 'Taip teks Melayu dulu'; return; }
         showSpeechLoading('Menjana suara…', 'Memuatkan model Kapas');
-        if (!(await initKapas())) { hideSpeechLoading(); return; }
-        showSpeechLoading('Menjana suara…', 'Streaming chunk pertama…');
+        setVoiceLoading(true);
+        var voiceOk = await initKapas();
+        if (!voiceOk) { hideSpeechLoading(); setVoiceLoading(false); return; }
+        setVoiceLoading(false);
+        showSpeechLoading('Menjana suara…', streamModeLabel());
         stopPlayback(true);
         if (currentAudioUrl) { URL.revokeObjectURL(currentAudioUrl); currentAudioUrl = null; }
         playQueue = []; lastPcmParts = [];
@@ -1372,7 +1399,8 @@ setInterval(() => console.table({
         var key = (vs && vs.value) || 'katijah';
         var style = VOICE_STYLES[key] || VOICE_STYLES.katijah;
         voiceRate = 1.0;
-        var streamChunks = splitStreamingText(text.trim());
+        var streamMode = (document.getElementById('stream-mode') && document.getElementById('stream-mode').value) || 'stream';
+        var streamChunks = (streamMode === 'non-stream') ? [text.trim()] : splitStreamingText(text.trim());
         try {
           var t0 = performance.now();
           var totalSamples = 0, totalIds = 0;
@@ -1385,14 +1413,14 @@ setInterval(() => console.table({
             queueAudioChunk(pcm, res.sr);
             if (i === 0) {
               hideSpeechLoading();
-              if (engineStatus) engineStatus.textContent = 'Menjana… streaming ' + streamChunks.length + ' bahagian';
+              if (engineStatus) engineStatus.textContent = 'Menjana… ' + (streamMode === 'non-stream' ? 'non-streaming' : 'streaming') + ' ' + streamChunks.length + ' bahagian';
             }
           }
           var sr = (VOICE_META.sample_rate || 22050);
           var dur = totalSamples / sr;
           var wall = (performance.now() - t0) / 1000;
           if (rtfBadge) { var sp = rtfBadge.querySelector('span'); if (sp) sp.textContent = 'RTF: ' + (wall / dur).toFixed(2) + 'x'; }
-          if (engineStatus) engineStatus.textContent = 'Sedia - ' + totalIds + ' fonem · ' + dur.toFixed(1) + 's · stream';
+          if (engineStatus) engineStatus.textContent = 'Sedia - ' + totalIds + ' fonem · ' + dur.toFixed(1) + 's · ' + streamMode;
         } catch (err) {
           hideSpeechLoading();
           if (engineStatus) engineStatus.textContent = 'Error: ' + err.message; console.error(err);
