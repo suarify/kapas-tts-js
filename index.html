@@ -514,7 +514,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <!-- Quick-Select Sample Prompt Chips with Mascot Icons -->
               <div class="flex flex-wrap items-center gap-sm">
                 <span class="font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs" data-i18n="samples">SAMPLES:</span>
-                <button type="button" data-sample="Notifikasi kecemasan! Sistem pintar kota mengesan kemalangan di Jalan Tunku, pemandu diminta perlahankan kereta dan kamera akan menghubungi pihak berkuasa." data-mood="cool" class="sample-chip inline-flex items-center gap-xs rounded-full bg-surface text-on-surface border-[1.5px] border-outline pl-sm pr-md py-xs font-label text-label-md hover:bg-terracotta-tint transition-colors duration-press ease-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                <button type="button" data-sample="Assalamualaikum! Notifikasi kecemasan! Sistem pintar kota mengesan kemalangan di Jalan Tunku, pemandu diminta perlahankan kereta dan kamera akan menghubungi pihak berkuasa; nasi lemak got special price." data-mood="cool" class="sample-chip inline-flex items-center gap-xs rounded-full bg-surface text-on-surface border-[1.5px] border-outline pl-sm pr-md py-xs font-label text-label-md hover:bg-terracotta-tint transition-colors duration-press ease-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
                   <span class="mascot-sprite chip-mascot w-5 h-5" data-sprite="emotions-5" aria-hidden="true"></span>
                   <span data-design-text-token="label-md">Notifikasi Kota Pintar</span>
                 </button>
@@ -1038,7 +1038,7 @@ setInterval(() => console.table({
         progressIdx = Math.min(bars.length - 1, Math.floor((audioEl.currentTime / audioEl.duration) * (bars.length - 1)));
         updateBars(progressIdx);
         var mKey = mouthKeys[progressIdx % mouthKeys.length];
-        setSpriteBlink(talkingSprite, mKey, 36);
+        setSpriteBlink(talkingSprite, 'mouth-0', 36);
         // Keep hero stable; only the small talking sprite blinks.
       }
 
