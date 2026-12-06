@@ -1,5 +1,7 @@
 # @suarify/kapas-tts
 
+<img src="assets/kapas_mascot.png" alt="Kapas TTS mascot" width="180" />
+
 Browser-native Bahasa Melayu text-to-speech. One trained 513k-parameter neural voice, a palette of voice styles, WebAssembly, **no server and no API key**.
 
 **Keywords:** ultralight Malay TTS, smallest Malay TTS model, 513K parameter TTS, 0.5M voice model, WASM/WebAssembly TTS, on-device speech synthesis, offline TTS, low-power edge AI, ONNX-distilled teacher weights, microcontroller/ESP32 TTS, space-inspired TTS. Kapas runs on CPU WASM; **WebGPU is not required**.
