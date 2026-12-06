@@ -59,7 +59,7 @@ Self-host `dist/` and `voice/` and point `assetBase` / `voiceFilesBase` at them.
 - GitHub: https://github.com/suarify/kapas-tts-js
 
 ## License
-GPL-3.0-or-later. See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for the bundled WebAssembly runtime.
+MIT. See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for bundled runtime notices.
 
 ## Artwork
 

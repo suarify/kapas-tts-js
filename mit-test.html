@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Kapas MIT JS test</title></head>
+<body>
+<pre id="out">loading...</pre>
+<script type="module">
+import { KapasTTS } from './dist/index.js';
+const out = document.getElementById('out');
+try {
+  const tts = await KapasTTS.load({ assetBase: './dist/', voiceBase: './voice/' });
+  const r = await tts.synthesize('Apa khabar? Saya dari Malaysia.', { preset: 'kamarul' });
+  window.__result = {
+    phonemeCount: r.phonemeCount,
+    duration: +(r.samples.length / r.sampleRate).toFixed(3),
+    elapsedMs: Math.round(r.elapsedMs),
+    sampleRate: r.sampleRate,
+  };
+  out.textContent = 'OK ' + JSON.stringify(window.__result);
+} catch (e) {
+  window.__result = { error: String(e) };
+  out.textContent = 'ERROR ' + String(e);
+}
+</script>
+</body>
+</html>
