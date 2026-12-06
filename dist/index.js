@@ -122,6 +122,31 @@ export function playAudio(result, options = {}) {
   return src;
 }
 
+
+function splitStreamingText(text, maxChars) {
+  const limit = maxChars || 220;
+  const parts = [];
+  let buf = '';
+  for (let chunk of String(text).split(/(?<=[.!?…])\s+|\n+/)) {
+    chunk = chunk.trim();
+    if (!chunk) continue;
+    if ((buf + ' ' + chunk).trim().length > limit && buf) { parts.push(buf); buf = chunk; }
+    else buf = (buf + ' ' + chunk).trim();
+  }
+  if (buf) parts.push(buf);
+  const out = [];
+  for (const part of parts) {
+    if (part.length <= limit) { out.push(part); continue; }
+    let b = '';
+    for (const s of part.split(/[,;]\s*/)) {
+      if ((b + ', ' + s).trim().length > Math.max(80, limit - 60) && b) { out.push(b); b = s; }
+      else b = (b + ', ' + s).trim();
+    }
+    if (b) out.push(b);
+  }
+  return out.length ? out : [String(text).trim()];
+}
+
 export class KapasTTS {
   constructor({ Voice, phonemeIdMap }) {
     this.Voice = Voice;
@@ -162,7 +187,20 @@ export class KapasTTS {
     return p;
   }
 
-  async synthesize(text, {
+  synthesize(text, options = {}) {
+    // stream: true -> AsyncGenerator<AudioResult>; stream: false -> Promise<AudioResult>.
+    if (options.stream) return this.stream(text, { ...options, stream: false });
+    return this._synthesize(text, options);
+  }
+
+  async *stream(text, options = {}) {
+    const { maxChunkLength = 220, ...rest } = options;
+    for (const chunk of splitStreamingText(text, maxChunkLength)) {
+      yield await this._synthesize(chunk, { ...rest, stream: false });
+    }
+  }
+
+  async _synthesize(text, {
     voice = 'kapas', voiceBase, voiceFilesBase, lengthScale,
     preset = 'katijah', pitch, maxSeconds = DEFAULT_MAX_SECONDS,
   } = {}) {

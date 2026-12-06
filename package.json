@@ -1,6 +1,6 @@
 {
   "name": "@suarify/kapas-tts",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Browser-native Bahasa Melayu TTS — one trained 513k-param voice, multiple voice styles, WebAssembly, no server.",
   "type": "module",
   "main": "./dist/index.js",

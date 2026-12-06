@@ -44,6 +44,23 @@ You can also pass raw DSP controls: `pitch` (semitones), `brightness`, `bass`, `
 
 `VOICE_PRESETS` and `KNOWN_VOICES` are exported for building pickers.
 
+
+### Streaming
+
+```js
+// stream: true flag -> async iterator of AudioResult chunks
+for await (const chunk of await tts.synthesize(text, { stream: true, preset: 'kamarul' })) {
+  playAudio(chunk); // schedule/play each chunk as it arrives
+}
+
+// Or call stream() directly:
+for await (const chunk of tts.stream(text, { preset: 'kamarul', maxChunkLength: 220 })) {
+  // ...
+}
+```
+
+Chunked streaming starts the first sentence/comma chunk early; each WASM call is still synchronous per chunk.
+
 ### API
 - `KapasTTS.load({ assetBase })` — loads the runtime once.
 - `tts.synthesize(text, options)` — resolves with `{ samples, sampleRate, phonemeCount, elapsedMs, preset, wav() }`.
