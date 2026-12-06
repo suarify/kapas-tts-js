@@ -1039,7 +1039,7 @@ setInterval(() => console.table({
         updateBars(progressIdx);
         var mKey = mouthKeys[progressIdx % mouthKeys.length];
         setSpriteBlink(talkingSprite, mKey, 36);
-        setSprite(heroSprite, mKey);
+        // Keep hero stable; only the small talking sprite blinks.
       }
 
       function beginVisualSync() {
