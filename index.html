@@ -765,7 +765,9 @@ setInterval(() => console.table({
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { createG2P } from './dist/g2p.js';
+
     (function () {
       // EN/BM language toggle. Messages are preloaded in #i18n-data for SEO.
       function i18nText(key, lang) {
@@ -1088,9 +1090,9 @@ setInterval(() => console.table({
         return out;
       }
       // Real Kapas TTS in the browser: text -> espeak G2P WASM -> voice WASM -> WAV.
-      var G2P_MOD = null, VOICE_MOD = null, VOICE_META = null, FRONT_BYTES = null, DEC_BYTES = null;
+      var VOICE_MOD = null, VOICE_META = null, FRONT_BYTES = null, DEC_BYTES = null;
       var audioCtx = null, lastPcm = null;
-      var KapasG2P, KapasVoice;
+      var KapasVoice, G2P = null;
       var HYBRID_MANIFEST = null, FRONT_GOLDEN = null, DEC_GOLDEN = null;
       var FRONT_META_BYTES = null, DEC_META_BYTES = null, WEIGHTS_BYTES = null;
 
@@ -1147,17 +1149,16 @@ setInterval(() => console.table({
         return out.buffer;
       }
       async function initKapas() {
-        KapasG2P = window.KapasG2P;
         KapasVoice = window.KapasVoice;
-        if (!KapasG2P || !KapasVoice) throw new Error('runtime scripts not loaded');
+        if (!KapasVoice) throw new Error('voice runtime script not loaded');
         if (VOICE_MOD) return true;
         if (engineStatus) engineStatus.textContent = 'Memuatkan model Kapas...';
         showModelLoading(12);
         var loaded = 0;
         function step() { loaded += 1; setModelLoadingProgress(12 + loaded * 20); }
         try {
-          [G2P_MOD, VOICE_MOD, VOICE_META, HYBRID_MANIFEST, FRONT_GOLDEN, DEC_GOLDEN, FRONT_META_BYTES, DEC_META_BYTES, WEIGHTS_BYTES] = await Promise.all([
-            KapasG2P({ locateFile: function (x) { return 'voice/' + x; } }).then(function (m) { step(); return m; }),
+          [, VOICE_MOD, VOICE_META, HYBRID_MANIFEST, FRONT_GOLDEN, DEC_GOLDEN, FRONT_META_BYTES, DEC_META_BYTES, WEIGHTS_BYTES] = await Promise.all([
+            fetch('voice/piper-phoneme-config.json').then(function (r) { return r.json(); }).then(function (c) { step(); G2P = createG2P(c.phoneme_id_map); return G2P; }),
             KapasVoice({ locateFile: function (x) { return 'voice/' + x; } }).then(function (m) { step(); return m; }),
             fetch('voice/meta.json').then(function (r) { return r.json(); }).then(function (m) { step(); return m; }),
             fetch('voice/manifest.q8h.json').then(function (r) { return r.json(); }).then(function (v) { step(); return v; }),
@@ -1169,10 +1170,7 @@ setInterval(() => console.table({
           ]);
           FRONT_BYTES = buildVoiceBlob(WEIGHTS_BYTES, HYBRID_MANIFEST, FRONT_GOLDEN, ['duration', 'acoustic'], FRONT_META_BYTES);
           DEC_BYTES = buildVoiceBlob(WEIGHTS_BYTES, HYBRID_MANIFEST, DEC_GOLDEN, ['decoder'], DEC_META_BYTES);
-          var ir = G2P_MOD._snt_g2p_init();
-          var setVoice = G2P_MOD.cwrap('snt_g2p_set_voice', 'number', ['string', 'number']);
-          var vr = setVoice('id', 4);
-          console.log('Kapas G2P init=' + ir + ' voice=' + vr);
+          console.log('Kapas JS G2P ready');
           if (engineStatus) engineStatus.textContent = 'Sedia - Kapas WASM';
           hideModelLoading();
           return true;
@@ -1184,13 +1182,9 @@ setInterval(() => console.table({
         }
       }
       function synthesize(text, style) {
-        var tp = G2P_MOD._malloc(G2P_MOD.lengthBytesUTF8(text) + 1);
-        G2P_MOD.stringToUTF8(text, tp, G2P_MOD.lengthBytesUTF8(text) + 1);
-        var op = G2P_MOD._malloc(1024 * 4);
-        var n = G2P_MOD._snt_g2p_text_to_ids(tp, op, 1024);
-        var ids = n > 0 ? new Int32Array(G2P_MOD.HEAP32.buffer, op, n).slice() : new Int32Array(0);
-        G2P_MOD._free(tp); G2P_MOD._free(op);
-        if (n <= 0) throw new Error('phonemizer returned ' + n);
+        var ids = G2P.textToIds(text);
+        var n = ids.length;
+        if (n <= 2) throw new Error('phonemizer produced no speech phonemes');
         var fp = VOICE_MOD._malloc(FRONT_BYTES.byteLength); VOICE_MOD.HEAPU8.set(new Uint8Array(FRONT_BYTES), fp);
         var dp = VOICE_MOD._malloc(DEC_BYTES.byteLength); VOICE_MOD.HEAPU8.set(new Uint8Array(DEC_BYTES), dp);
         var ip = VOICE_MOD._malloc(ids.length * 4); VOICE_MOD.HEAP32.set(ids, ip >> 2);
@@ -1350,6 +1344,5 @@ setInterval(() => console.table({
   </script>
 
 
-<script src="voice/snt_g2p.js?v=0.2.4"></script>
 <script src="voice/snt_voice.js?v=0.2.4"></script>
 </body></html>
