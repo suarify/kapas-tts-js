@@ -1080,29 +1080,26 @@ setInterval(() => console.table({
           playQueue.push(url);
         }
       }
-      function splitStreamingText(text) {
-        var parts = [], buf = '';
-        var chunks = String(text).split(/(?<=[.!?…])\s+|\n+/);
-        chunks.forEach(function (chunk) {
+      function splitStreamingText(text, maxChunkLength) {
+        var limit = maxChunkLength || 100;
+        var out = [];
+        String(text).split(/(?<=[.!?…])\s+|\n+/).forEach(function (chunk) {
           chunk = chunk.trim();
           if (!chunk) return;
-          if ((buf + ' ' + chunk).trim().length > 180 && buf) { parts.push(buf); buf = chunk; }
-          else buf = (buf + ' ' + chunk).trim();
-        });
-        if (buf) parts.push(buf);
-        // If one long sentence, split at commas/semicolons for streaming start.
-        var out = [];
-        parts.forEach(function (part) {
-          if (part.length <= 220) { out.push(part); return; }
-          var sub = part.split(/[,;]\s*/), b = '';
+          if (chunk.length <= limit) { out.push(chunk); return; }
+          var sub = chunk.split(/[,;]\s*/), b = '';
           sub.forEach(function (s) {
-            if ((b + ', ' + s).trim().length > 160 && b) { out.push(b); b = s; }
+            s = s.trim();
+            if (!s) return;
+            if ((b + ', ' + s).trim().length > limit && b) { out.push(b); b = s; }
             else b = (b + ', ' + s).trim();
           });
           if (b) out.push(b);
         });
         return out.length ? out : [String(text).trim()];
       }
+
+      function nextTick() { return new Promise(function (resolve) { requestAnimationFrame(function () { setTimeout(resolve, 0); }); }); }
 
       function streamModeLabel() { return ((document.getElementById('stream-mode') || {}).value === 'non-stream') ? 'Non-streaming…' : 'Streaming chunk pertama…'; }
       function setVoiceLoading(on) {
@@ -1386,10 +1383,12 @@ setInterval(() => console.table({
         if (!text || !text.trim()) { if (engineStatus) engineStatus.textContent = 'Taip teks Melayu dulu'; return; }
         showSpeechLoading('Menjana suara…', 'Memuatkan model Kapas');
         setVoiceLoading(true);
+        await nextTick();
         var voiceOk = await initKapas();
         if (!voiceOk) { hideSpeechLoading(); setVoiceLoading(false); return; }
         setVoiceLoading(false);
         showSpeechLoading('Menjana suara…', streamModeLabel());
+        await nextTick();
         stopPlayback(true);
         if (currentAudioUrl) { URL.revokeObjectURL(currentAudioUrl); currentAudioUrl = null; }
         playQueue = []; lastPcmParts = [];
@@ -1400,8 +1399,9 @@ setInterval(() => console.table({
         var style = VOICE_STYLES[key] || VOICE_STYLES.katijah;
         voiceRate = 1.0;
         var streamMode = (document.getElementById('stream-mode') && document.getElementById('stream-mode').value) || 'stream';
-        var streamChunks = (streamMode === 'non-stream') ? [text.trim()] : splitStreamingText(text.trim());
+        var streamChunks = (streamMode === 'non-stream') ? [text.trim()] : splitStreamingText(text.trim(), 100);
         try {
+          await nextTick();
           var t0 = performance.now();
           var totalSamples = 0, totalIds = 0;
           for (var i = 0; i < streamChunks.length; i++) {
