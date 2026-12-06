@@ -317,6 +317,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 /* Keep mascot frame size stable while mouth sprites change. */
 #hero-mascot-sprite { width: 96px !important; height: 96px !important; }
 #talking-mascot-sprite { width: 36px !important; height: 36px !important; }
+
+/* Talking sprite: stable cell, blinking sprite changes, no sliding. */
+#talking-mascot-sprite { width: 36px !important; height: 36px !important; transform: none !important; transition: none !important; animation: kapas-sprite-blink 160ms step-end infinite !important; }
+@keyframes kapas-sprite-blink { 0%,49% { opacity: 1; } 50%,100% { opacity: .78; } }
+@media (prefers-reduced-motion: reduce) { #talking-mascot-sprite { animation: none !important; } }
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-terracotta-tint selection:text-on-surface">
@@ -509,9 +514,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <!-- Quick-Select Sample Prompt Chips with Mascot Icons -->
               <div class="flex flex-wrap items-center gap-sm">
                 <span class="font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs" data-i18n="samples">SAMPLES:</span>
-                <button type="button" data-sample="Apa khabar? Harap hari anda berjalan dengan lancar dan ceria hari ini." data-mood="wink" class="sample-chip inline-flex items-center gap-xs rounded-full bg-surface text-on-surface border-[1.5px] border-outline pl-sm pr-md py-xs font-label text-label-md hover:bg-terracotta-tint transition-colors duration-press ease-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
-                  <span class="mascot-sprite chip-mascot w-5 h-5" data-sprite="emotions-1" aria-hidden="true"></span>
-                  <span data-design-text-token="label-md">Apa khabar?</span>
+                <button type="button" data-sample="Notifikasi kecemasan! Sistem pintar kota mengesan kemalangan di Jalan Tunku, pemandu diminta perlahankan kereta dan kamera akan menghubungi pihak berkuasa." data-mood="cool" class="sample-chip inline-flex items-center gap-xs rounded-full bg-surface text-on-surface border-[1.5px] border-outline pl-sm pr-md py-xs font-label text-label-md hover:bg-terracotta-tint transition-colors duration-press ease-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                  <span class="mascot-sprite chip-mascot w-5 h-5" data-sprite="emotions-5" aria-hidden="true"></span>
+                  <span data-design-text-token="label-md">Notifikasi Kota Pintar</span>
                 </button>
                 <button type="button" data-sample="Berita cuaca hari ini: Langit cerah di Kuala Lumpur dengan suhu sekitar 32 darjah Celsius." data-mood="cool" class="sample-chip inline-flex items-center gap-xs rounded-full bg-surface text-on-surface border-[1.5px] border-outline pl-sm pr-md py-xs font-label text-label-md hover:bg-terracotta-tint transition-colors duration-press ease-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
                   <span class="mascot-sprite chip-mascot w-5 h-5" data-sprite="emotions-8" aria-hidden="true"></span>
@@ -881,6 +886,20 @@ setInterval(() => console.table({
         el.style.backgroundPosition = offX.toFixed(2) + 'px ' + offY.toFixed(2) + 'px';
       }
 
+      function setSpriteBlink(el, key, size) {
+        if (!el || !SPRITES[key]) return;
+        var box = SPRITES[key];
+        var cell = size || 36;
+        var scale = Math.min(cell / box[2], cell / box[3]);
+        var bgW = SHEET_W * scale, bgH = SHEET_H * scale;
+        var offX = -box[0] * scale + (cell - box[2] * scale) / 2;
+        var offY = -box[1] * scale + (cell - box[3] * scale) / 2;
+        el.style.width = cell + 'px';
+        el.style.height = cell + 'px';
+        el.style.backgroundSize = bgW.toFixed(2) + 'px ' + bgH.toFixed(2) + 'px';
+        el.style.backgroundPosition = offX.toFixed(2) + 'px ' + offY.toFixed(2) + 'px';
+      }
+
       // Initialize static sprite icons
       var heroSprite = document.getElementById('hero-mascot-sprite');
       var talkingSprite = document.getElementById('talking-mascot-sprite');
@@ -889,7 +908,7 @@ setInterval(() => console.table({
       var wavMascotIcon = document.getElementById('wav-mascot-icon');
 
       setSprite(heroSprite, 'idle-1');
-      setSprite(talkingSprite, 'mouth-0');
+      setSpriteBlink(talkingSprite, 'mouth-0', 36);
       setSprite(loadingSprite, 'jump-0');
       setSprite(copyMascotSprite, 'emotions-8');
       setSprite(wavMascotIcon, 'emotions-2');
@@ -1019,7 +1038,7 @@ setInterval(() => console.table({
         progressIdx = Math.min(bars.length - 1, Math.floor((audioEl.currentTime / audioEl.duration) * (bars.length - 1)));
         updateBars(progressIdx);
         var mKey = mouthKeys[progressIdx % mouthKeys.length];
-        setSprite(talkingSprite, mKey);
+        setSpriteBlink(talkingSprite, mKey, 36);
         setSprite(heroSprite, mKey);
       }
 
@@ -1034,7 +1053,7 @@ setInterval(() => console.table({
         if (playTimer) { clearInterval(playTimer); playTimer = null; }
         if (reset) progressIdx = 0;
         setPlaybackUI(false);
-        setSprite(talkingSprite, 'mouth-0');
+        setSpriteBlink(talkingSprite, 'mouth-0', 36);
         setSprite(heroSprite, 'idle-1');
         updateBars(progressIdx);
       }
@@ -1062,7 +1081,7 @@ setInterval(() => console.table({
         if (playTimer) { clearInterval(playTimer); playTimer = null; }
         progressIdx = bars.length - 1;
         updateBars(progressIdx);
-        setSprite(talkingSprite, 'mouth-0');
+        setSpriteBlink(talkingSprite, 'mouth-0', 36);
         setSprite(heroSprite, 'idle-1');
       });
 
