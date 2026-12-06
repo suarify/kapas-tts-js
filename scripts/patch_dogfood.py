@@ -1,5 +1,5 @@
 from pathlib import Path
-for base in [Path(__file__).parent, Path(__file__).parent.parent / "kapas-tts-gh-pages"]:
+for base in [Path(__file__).resolve().parents[1], Path(__file__).resolve().parents[1].parent / "kapas-tts-gh-pages"]:
     p = base / "dogfood.html"
     if not p.exists():
         continue

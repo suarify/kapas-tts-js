@@ -1,5 +1,5 @@
 from pathlib import Path
-root = Path(__file__).parent
+root = Path(__file__).resolve().parents[1]
 for f in [root / "dogfood.html", root / "index.html", root / "README.md"]:
     if f.exists():
         t = f.read_text(encoding="utf-8")

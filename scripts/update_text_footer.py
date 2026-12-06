@@ -2,7 +2,7 @@
 from pathlib import Path
 
 FILES = [
-    Path(__file__).parent / "index.html",
+    Path(__file__).resolve().parents[1] / "index.html",
     Path(r"C:\workspace\kapas-tts-gh-pages\index.html"),
 ]
 
@@ -27,7 +27,7 @@ for p in FILES:
     p.write_text(t, encoding="utf-8")
 
 # dogfood page on gh-pages too
-d = Path(__file__).parent / "dogfood.html"
+d = Path(__file__).resolve().parents[1] / "dogfood.html"
 if d.exists():
     t = d.read_text(encoding="utf-8")
     t = t.replace("Apa khabar? Saya dari Malaysia.", NEW_TEXT)
