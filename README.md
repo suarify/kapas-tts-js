@@ -1,6 +1,9 @@
 # @suarify/kapas-tts
 
-<img src="https://raw.githubusercontent.com/suarify/kapas-tts-js/main/assets/kapas-sprite-series.png" alt="Kapas TTS sprite series" width="180" />
+<p>
+  <img src="https://raw.githubusercontent.com/suarify/kapas-tts-js/main/assets/sprites/idle-1.png" alt="Kapas TTS mascot" width="130" />
+  <img src="https://raw.githubusercontent.com/suarify/kapas-tts-js/main/assets/sprites/emotions-3.png" alt="Kapas TTS happy mascot" width="130" />
+</p>
 
 Browser-native Bahasa Melayu text-to-speech. One trained 513k-parameter neural voice, a palette of voice styles, WebAssembly, **no server and no API key**.
 
