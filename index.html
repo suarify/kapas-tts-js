@@ -521,6 +521,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   <span class="mascot-sprite chip-mascot w-5 h-5" data-sprite="emotions-3" aria-hidden="true"></span>
                   <span data-design-text-token="label-md">Pantun Melayu</span>
                 </button>
+
+                <button type="button" data-sample="Assalamualaikum Angkasawan kapal P11 diarah membuka kabin, paras oksigen rendah, bahaya!" data-mood="cool" class="sample-chip inline-flex items-center gap-xs rounded-full bg-surface text-on-surface border-[1.5px] border-outline pl-sm pr-md py-xs font-label text-label-md hover:bg-terracotta-tint transition-colors duration-press ease-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                  <span class="mascot-sprite chip-mascot w-5 h-5" data-sprite="emotions-5" aria-hidden="true"></span>
+                  <span data-design-text-token="label-md">Angkasawan P11</span>
+                </button>
               </div>
 
               <!-- Control Row: Voice/Speed Dropdown + Primary CTA -->
@@ -753,6 +758,17 @@ setInterval(() => console.table({
         <p class="green-report-small">Not a Green Web Foundation ESG certification. Green hosting ≠ zero carbon; CO₂e estimate ≠ measured kWh; low model size ≠ measured low energy; training emissions unknown.</p>
       </section>
 
+
+      <!-- Related Suarify voices -->
+      <section class="related-voices" aria-labelledby="related-voices-title" style="margin:1.5rem 0 0;padding:1rem;border:1.5px solid #1E1D1B;border-radius:1rem;background:rgba(255,255,255,.6);">
+        <h2 id="related-voices-title" style="margin:0 0 .5rem;font-size:1rem;">Other Suarify voices</h2>
+        <p style="margin:.25rem 0;font-size:.9rem;">
+          <a href="https://github.com/suarify/kecil-tts-js" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Kecil TTS</a>
+          &middot;
+          <a href="https://github.com/suarify/kucing-tts-js" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Kucing TTS</a>
+        </p>
+      </section>
+
       <!-- Minimalist Bottom Footer -->
       <footer class="flex flex-col gap-md pt-sm pb-lg">
         <div class="cotton-thread-divider w-full" aria-hidden="true"></div>
@@ -801,7 +817,7 @@ setInterval(() => console.table({
       });
       setLang('bm');
 
-                  var SHEET_W = 512;
+                              var SHEET_W = 512;
       var SHEET_H = 341;
       var SPRITES = {
         'idle-0': [7, 29, 57, 70],
@@ -820,14 +836,14 @@ setInterval(() => console.table({
         'jump-5': [324, 101, 56, 73],
         'jump-6': [390, 101, 53, 73],
         'jump-7': [450, 101, 53, 73],
-        'mouth-0': [0, 176, 60, 46],
-        'mouth-1': [62, 176, 60, 46],
-        'mouth-2': [126, 176, 60, 46],
-        'mouth-3': [190, 176, 60, 46],
-        'mouth-4': [254, 176, 60, 46],
-        'mouth-5': [318, 176, 60, 46],
-        'mouth-6': [382, 176, 60, 46],
-        'mouth-7': [446, 176, 60, 46],
+        'mouth-0': [13, 176, 38, 46],
+        'mouth-1': [63, 176, 38, 46],
+        'mouth-2': [111, 176, 38, 46],
+        'mouth-3': [159, 176, 38, 46],
+        'mouth-4': [206, 176, 38, 46],
+        'mouth-5': [254, 176, 38, 46],
+        'mouth-6': [301, 176, 38, 46],
+        'mouth-7': [349, 176, 38, 46],
         'emotions-0': [8, 225, 50, 59],
         'emotions-1': [61, 225, 50, 59],
         'emotions-2': [115, 225, 50, 59],
