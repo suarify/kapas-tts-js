@@ -1,6 +1,6 @@
 from pathlib import Path
 FILES = [
-    Path(__file__).parent / "index.html",
+    Path(__file__).resolve().parents[1] / "index.html",
     Path(r"C:\workspace\kapas-tts-gh-pages\index.html"),
 ]
 OLD = "      async function initKapas() {\n        var KapasG2P = window.KapasG2P || window.SaanoG2P;\n        var KapasVoice = window.KapasVoice || window.SaanoVoice;\n        if (!KapasG2P || !KapasVoice) throw new Error('runtime scripts not loaded');"

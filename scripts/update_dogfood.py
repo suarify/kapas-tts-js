@@ -1,6 +1,6 @@
 """Dogfood page: use published npm package 0.2.0 and the voice palette."""
 from pathlib import Path
-p = Path(__file__).parent / "dogfood.html"
+p = Path(__file__).resolve().parents[1] / "dogfood.html"
 t = p.read_text(encoding="utf-8")
 t = t.replace(
     "import { KapasTTS, playAudio } from './dist/index.js';",

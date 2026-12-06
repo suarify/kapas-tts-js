@@ -2,8 +2,8 @@
 import shutil
 from pathlib import Path
 
-ROOT = Path(__file__).parent
-SPACE_SRC = Path(__file__).parent / "hf_space"
+ROOT = Path(__file__).resolve().parents[1]
+SPACE_SRC = Path(__file__).resolve().parents[1] / "hf_space"
 GH = ROOT.parent / "kapas-tts-gh-pages"
 GH.mkdir(exist_ok=True)
 

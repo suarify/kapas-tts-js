@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-p = Path(__file__).parent / "package.json"
+p = Path(__file__).resolve().parents[1] / "package.json"
 j = json.loads(p.read_text(encoding="utf-8"))
 j["version"] = "0.2.0"
 j["description"] = "Browser-native Bahasa Melayu TTS — one trained 513k-param voice, multiple voice styles, WebAssembly, no server."

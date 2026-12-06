@@ -2,7 +2,7 @@
 from pathlib import Path
 
 FILES = [
-    Path(__file__).parent / "index.html",
+    Path(__file__).resolve().parents[1] / "index.html",
     Path(r"C:\workspace\kapas-tts-gh-pages\index.html"),
 ]
 

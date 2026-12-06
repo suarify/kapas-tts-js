@@ -1,5 +1,5 @@
 from pathlib import Path
-p = Path(__file__).parent / "src" / "index.js"
+p = Path(__file__).resolve().parents[1] / "src" / "index.js"
 t = p.read_text(encoding="utf-8")
 OLD = '''    const upstreamG2P = window[G2P_GLOBAL];
     const upstreamVoice = window[VOICE_GLOBAL];
