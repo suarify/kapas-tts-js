@@ -1,6 +1,10 @@
 ﻿<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
   <meta name="description" content="Kapas TTS by Suarify — ultralight Bahasa Melayu TTS with 0.5M parameters (513K). WASM/WebAssembly on-device speech, ONNX-distilled weights, no WebGPU required, offline edge AI.">
   <meta name="keywords" content="smallest Malay TTS model, ultralight voice model, 0.5M parameter voice model, 513K parameter TTS, sub-million parameter TTS, Malay text to speech, Bahasa Melayu text to speech, Malay voice model, offline Malay TTS, edge device TTS, tiny Malay voice model, micro TTS model, in-browser TTS, on-device speech synthesis, under 1MB TTS, compressed voice weights, int8 voice model, Piper Malay, espeak ms, open source Malay speech, Suarify Kapas, WASM TTS, WebAssembly TTS, WebGPU not required, ONNX model, ONNX teacher distillation, ultralight TTS, ultralight Malay TTS, low power TTS, edge AI, on-device speech, offline speech synthesis, microcontroller TTS, ESP32 TTS, space inspired TTS, angkasa">
   <meta property="og:title" content="Kapas TTS — smallest Malay voice model by Suarify">
@@ -375,6 +379,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 .speech-loading-detail { display:block; margin-top:4px; color:#5c5a55; font-size:.72rem; }
 #tts-input, #tts-input::placeholder { font-family:"Plus Jakarta Sans",sans-serif; font-style:normal; font-weight:700; letter-spacing:-0.01em; text-transform:none; text-decoration:none !important; -webkit-text-decoration:none; font-variant-ligatures:none; }
 #tts-input::placeholder { color:#6E6A63; opacity:1; }
+#speech-loading-sub, #speech-loading-detail, #loading-subtitle, #loading-detail { display:none !important; }
   </style>
 </head>
 
@@ -382,7 +387,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="speech-loading-card">
       <span class="mascot-sprite speech-loading-sprite" data-sprite="jump-0" aria-hidden="true"></span>
       <span class="speech-loading-indicator" aria-hidden="true"></span>
-      <span><strong id="speech-loading-title">Menjana suara…</strong><small id="speech-loading-sub">Memuatkan model Kapas</small><span class="speech-loading-progress"><span id="speech-loading-progress-bar" class="speech-loading-progress-bar"></span></span><small id="speech-loading-detail" class="speech-loading-detail"></small></span>
+      <span><strong id="speech-loading-title">Loading model</strong><small id="speech-loading-sub">Loading model</small><span class="speech-loading-progress"><span id="speech-loading-progress-bar" class="speech-loading-progress-bar"></span></span><small id="speech-loading-detail" class="speech-loading-detail"></small></span>
     </div>
   </div>
 
@@ -537,10 +542,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
               <div class="flex flex-col items-center gap-xs">
                 <span id="loading-title" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">
-                  Memuatkan Model Kapas...
+                  Loading model
                 </span>
                 <span id="loading-subtitle" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">
-                  Loading KapasG2P + KapasVoice WASM + q8h voice weights
+                  Loading model
                 </span>
 
                 <span id="loading-detail" class="font-mono text-[10px] leading-relaxed text-on-surface-variant" data-design-text-token="mono-xs">
@@ -769,12 +774,12 @@ r.<span class="text-code-text">save</span>(<span class="text-pandan-tint">&#39;s
       <!-- Green report card -->
       <section class="green-report-card" aria-labelledby="green-report-title">
         <p class="green-report-eyebrow">Self-reported · not certified ESG</p>
-        <h2 id="green-report-title">Kapas TTS green report card</h2>
+        <h2 id="green-report-title">Kapas green report card</h2>
         <p class="green-report-note">Green Web Foundation hosting check + CO2.js-ready footprint. Kapas runs on-device; this page is not zero-carbon.</p>
 
         <div class="green-co2-win">
-          <strong><svg class="green-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#3A7D5C"/><path d="M7 12.5l3 3 7-7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>CO₂ win + small footprint</strong>
-          <span>Kapas keeps the footprint small: <b>550,383 B</b> int8 weights, <b>~953 KB</b> measured cold transfer, <b>on-device synthesis</b>. Smaller downloads can reduce estimated CO₂e; a real CO₂ win needs CO2.js against a baseline, not just small size.</span>
+          <strong><svg class="green-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20C4 10 12 4 20 4c0 8-5 16-14 16Z" fill="#3A7D5C"/><path d="M4 20C9 15 13 11 17 7" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>Small footprint · CO₂ win · lower-energy design</strong>
+          <span>Kapas is tiny: <b>513,131 params</b>, <b>550,383 B int8 weights</b>, <b>~953 KB measured cold transfer</b>, <b>on-device WASM</b>, <b>no cloud TTS inference</b>, <b>offline after load</b>. Smaller download + less cloud + on-device synthesis can lower network, data-center, and cloud-energy use; low-power devices can run smaller workloads with less memory. <b>Actual kWh is not measured; not zero-carbon; not certified ESG.</b> <a href="https://sustainablewebdesign.org/estimating-digital-emissions/" target="_blank" rel="noopener noreferrer">Reliable article: Sustainable Web Design Model — Estimating Digital Emissions</a></span>
         </div>
         <div class="green-report-grid">
           <div><span>Model</span><strong>Kapas 513,131 parameters</strong></div>
@@ -1107,9 +1112,9 @@ setInterval(() => console.table({
         if (!el) return;
         var t = document.getElementById('speech-loading-title');
         var s = document.getElementById('speech-loading-sub');
-        if (t) t.textContent = title || 'Menjana suara…';
-        if (s) s.textContent = sub || 'Model Kapas sedang berfungsi';
-        setLoadingDetail(sub || 'Model Kapas sedang berfungsi');
+        if (t) t.textContent = 'Loading model';
+        if (s) s.textContent = 'Loading model';
+        setLoadingDetail('Loading model');
         el.classList.remove('hidden');
         var sprite = el.querySelector('.speech-loading-sprite');
         if (sprite && typeof setSprite === 'function') setSprite(sprite, 'jump-0');
