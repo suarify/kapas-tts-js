@@ -338,6 +338,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 #talking-mascot-sprite { transition: none !important; animation: kapas-sprite-blink 160ms step-end infinite !important; transform: none !important; }
 
 /* Loading idle + spinner + streaming mode */
+#play-pause-btn, #waveform { transition: opacity .2s ease; }
 #play-pause-btn.voice-idle, #waveform.voice-idle { opacity: .4 !important; }
 #play-pause-btn.voice-idle[disabled] { opacity: .4 !important; }
 .speech-loading-indicator { width: 16px; height: 16px; border: 2px solid rgba(30,29,27,.22); border-top-color: #D96B43; border-radius: 50%; display: inline-block; animation: speech-loading-spin .8s linear infinite; flex: 0 0 auto; }
@@ -372,6 +373,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 .speech-loading-progress { display:block; width:180px; height:6px; border-radius:999px; background:rgba(30,29,27,.16); overflow:hidden; margin-top:8px; }
 .speech-loading-progress-bar { display:block; height:100%; width:12%; border-radius:999px; background:#D96B43; transition:width 150ms ease; }
 .speech-loading-detail { display:block; margin-top:4px; color:#5c5a55; font-size:.72rem; }
+#tts-input, #tts-input::placeholder { font-family:"Plus Jakarta Sans",sans-serif; font-style:normal; font-weight:700; letter-spacing:-0.01em; text-transform:none; text-decoration:none !important; -webkit-text-decoration:none; font-variant-ligatures:none; }
+#tts-input::placeholder { color:#6E6A63; opacity:1; }
   </style>
 </head>
 
@@ -571,7 +574,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <label for="tts-input" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
                   Teks Bahasa Melayu
                 </label>
-                <textarea id="tts-input" rows="3" class="w-full rounded-md bg-surface text-on-surface font-body text-body-md border-[1.5px] border-outline p-md focus:outline-none focus:ring-2 focus:ring-terracotta-clay focus:border-outline resize-y" placeholder="Taip ayat Bahasa Melayu di sini..." data-i18n-placeholder="placeholder">Assalamualaikum, selamat datang ke Kapas TTS oleh Suari-fai . Model suara ini berjalan sepenuhnya tanpa internet.saya suka nasi lemak!!!</textarea>
+                <textarea id="tts-input" rows="3" class="w-full rounded-md bg-surface text-on-surface font-display text-body-md border-[1.5px] border-outline p-md focus:outline-none focus:ring-2 focus:ring-terracotta-clay focus:border-outline resize-y" placeholder="Taip ayat Bahasa Melayu di sini..." autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" inputmode="text" lang="ms" dir="ltr" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-i18n-placeholder="placeholder">Assalamualaikum, selamat datang ke Kapas TTS oleh Suari-fai . Model suara ini berjalan sepenuhnya tanpa internet.saya suka nasi lemak!!!</textarea>
               </div>
 
               <!-- Quick-Select Sample Prompt Chips with Mascot Icons -->
@@ -627,7 +630,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <!-- Custom Audio Output Bar -->
             <footer class="px-lg py-md bg-surface border-t-[1.5px] border-outline flex flex-wrap sm:flex-nowrap items-center justify-between gap-md">
               <div class="flex items-center gap-md flex-1 min-w-0">
-                <button id="play-pause-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Play or pause synthesized audio" aria-disabled="true" disabled class="inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:bg-terracotta-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                <button id="play-pause-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Play or pause synthesized audio" aria-disabled="true" disabled class="voice-idle inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:bg-terracotta-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
                   <span id="play-pause-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
                 </button>
 
@@ -635,7 +638,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span id="talking-mascot-sprite" class="mascot-sprite w-9 h-9 shrink-0" aria-hidden="true"></span>
 
                 <!-- Tactile Cotton-Tuft Waveform Visualizer -->
-                <div id="waveform" class="flex items-center gap-xs flex-1 h-9 overflow-hidden" aria-label="Audio waveform preview">
+                <div id="waveform" class="voice-idle flex items-center gap-xs flex-1 h-9 overflow-hidden" aria-label="Audio waveform preview">
                   <!-- Bars populated and animated via inline JS -->
                 </div>
               </div>
@@ -1116,9 +1119,30 @@ setInterval(() => console.table({
         if (el) el.classList.add('hidden');
       }
 
-      // Streaming-style chunked synthesis queue.
-      var playQueue = [];
+      // Gapless streaming: raw PCM -> WebAudio scheduled buffer queue (not per-chunk <audio>).
       var lastPcmParts = [];
+      var kapasWorker = null;
+      var kapasWorkerReady = null;
+      var activeSources = [];
+      var nextStartTime = 0;
+      var streamStartTime = null;
+      var streamActive = false;
+      var streamToken = 0;
+      var streamChunksTotal = 0;
+      var streamChunksDone = 0;
+      var streamPending = 0;
+      var streamNextToSend = 0;
+      var streamChunks = [];
+      var streamStyle = null;
+      var streamSampleRate = 22050;
+      var streamSamples = 0;
+      var streamIds = 0;
+      var streamUnderruns = 0;
+      var streamT0 = 0;
+      var streamMaxPending = 2;
+      var streamMaxAheadSeconds = 4;
+      var streamFadeSeconds = 0.004;
+
       function rebuildLastPcm(sr) {
         var total = 0;
         lastPcmParts.forEach(function (p) { total += p.length; });
@@ -1127,49 +1151,162 @@ setInterval(() => console.table({
         lastPcm = out;
         return out;
       }
-      function queueAudioChunk(pcm, sr) {
-        var url = URL.createObjectURL(wavBlob(pcm, sr));
-        if (playPauseBtn) { playPauseBtn.disabled = false; playPauseBtn.setAttribute('aria-disabled', 'false'); }
-        if (talkingSprite) talkingSprite.classList.remove('is-disabled');
-        if (!window.__kapasStats.firstAudioMs) { window.__kapasStats.firstAudioMs = performance.now(); }
-        updatePerfStats();
-        if (playQueue.length === 0 && (audioEl.paused || !audioEl.src)) {
-          if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
-          currentAudioUrl = url;
-          audioEl.src = url;
-          audioEl.load();
-          startPlayback();
+
+      function ensureAudioCtx() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        return audioCtx;
+      }
+
+      function scheduledAheadSeconds() {
+        if (!audioCtx || !streamActive) return 0;
+        return Math.max(0, nextStartTime - audioCtx.currentTime);
+      }
+
+      function scheduleGapless(pcm, sr) {
+        // Schedule every partial chunk immediately; do not wait for total/final output.
+        return scheduleGaplessInternal(pcm, sr);
+      }
+
+      function scheduleGaplessInternal(pcm, sr) {
+        var ctx = ensureAudioCtx();
+        var duration = pcm.length / sr;
+        if (!duration) return 0;
+
+        var buffer = ctx.createBuffer(1, pcm.length, sr);
+        buffer.copyToChannel(pcm, 0);
+
+        var source = ctx.createBufferSource();
+        source.buffer = buffer;
+
+        var gain = ctx.createGain();
+        source.connect(gain);
+        gain.connect(ctx.destination);
+
+        var now = ctx.currentTime;
+        var when = Math.max(now + 0.02, nextStartTime);
+        if (nextStartTime !== 0 && nextStartTime < now + 0.005) streamUnderruns += 1;
+        if (streamStartTime === null) streamStartTime = when;
+
+        // Tiny edge fades hide boundary clicks; `.WAV` keeps unmodified PCM.
+        var fade = Math.min(streamFadeSeconds, duration / 4);
+        if (fade > 0) {
+          gain.gain.setValueAtTime(0, when);
+          gain.gain.linearRampToValueAtTime(1, when + fade);
+          gain.gain.setValueAtTime(1, when + duration - fade);
+          gain.gain.linearRampToValueAtTime(0, when + duration);
         } else {
-          playQueue.push(url);
+          gain.gain.setValueAtTime(1, when);
+        }
+
+        var item = { source: source, gain: gain };
+        activeSources.push(item);
+        source.onended = function () {
+          var idx = activeSources.indexOf(item);
+          if (idx >= 0) activeSources.splice(idx, 1);
+          try { source.disconnect(); } catch (e) {}
+          try { gain.disconnect(); } catch (e) {}
+          syncVisual();
+        };
+
+        source.start(when);
+        nextStartTime = when + duration;
+        streamActive = true;
+
+        if (playPauseBtn) { playPauseBtn.disabled = false; playPauseBtn.setAttribute('aria-disabled', 'false'); playPauseBtn.classList.remove('voice-idle'); }
+        var waveformEl = document.getElementById('waveform');
+        if (waveformEl) waveformEl.classList.remove('voice-idle');
+        if (talkingSprite) talkingSprite.classList.remove('is-disabled');
+        if (!window.__kapasStats.firstAudioMs) { window.__kapasStats.firstAudioMs = performance.now(); window.__kapasStats.ttfaMs = performance.now() - streamT0; }
+        updatePerfStats();
+        setPlaybackUI(true);
+        beginVisualSync();
+
+        if (ctx.state !== 'running') {
+          var ctxPromise = ctx.resume();
+          if (ctxPromise && ctxPromise.catch) ctxPromise.catch(function (err) { console.warn(err); });
+        }
+        return duration;
+      }
+
+      function pumpStreamingChunks() {
+        var ctx = ensureAudioCtx();
+        while (
+          streamToken &&
+          streamNextToSend < streamChunksTotal &&
+          streamPending < streamMaxPending &&
+          scheduledAheadSeconds() < streamMaxAheadSeconds &&
+          (!ctx || ctx.state !== 'closed')
+        ) {
+          var id = streamNextToSend;
+          streamNextToSend += 1;
+          streamPending += 1;
+          kapasWorker.postMessage({
+            type: 'synthesize',
+            id: id,
+            token: streamToken,
+            text: streamChunks[id],
+            style: streamStyle
+          });
         }
       }
+
       function splitStreamingText(text, maxChunkLength) {
-        var limit = maxChunkLength || 50;
+        var restLimit = maxChunkLength || 120;
+        var firstLimit = Math.min(30, restLimit);
         var out = [];
-        String(text).split(/(?<=[.!?…])\s+|\n+/).forEach(function (chunk) {
-          chunk = chunk.trim();
-          if (!chunk) return;
-          if (chunk.length <= limit) { out.push(chunk); return; }
-          var sub = chunk.split(/[,;]\s*/), b = '';
-          sub.forEach(function (s) {
-            s = s.trim();
-            if (!s) return;
-            if ((b + ', ' + s).trim().length > limit && b) { out.push(b); b = s; }
-            else b = (b + ', ' + s).trim();
-          });
-          if (b) out.push(b);
+        var current = '';
+
+        function currentLimit() { return out.length === 0 ? firstLimit : restLimit; }
+        function flush() { if (current.trim()) { out.push(current.trim()); current = ''; } }
+
+        function addPiece(piece) {
+          piece = String(piece || '').trim();
+          if (!piece) return;
+          var limit = currentLimit();
+          if (piece.length > limit) {
+            var parts = piece.split(/[,;]\s*/);
+            if (parts.length > 1) { parts.forEach(addPiece); return; }
+            var words = piece.split(/\s+/), buf = '';
+            words.forEach(function (w) {
+              var test = (buf + ' ' + w).trim();
+              if (buf && test.length > limit) { addPiece(buf); buf = w; }
+              else buf = test;
+            });
+            while (buf.length > limit) { addPiece(buf.slice(0, limit)); buf = buf.slice(limit); }
+            if (buf) addPiece(buf);
+            return;
+          }
+          if (!current) {
+            current = piece;
+            if (current.length >= limit) flush();
+            return;
+          }
+          if ((current + ' ' + piece).trim().length <= limit) current = (current + ' ' + piece).trim();
+          else { flush(); current = piece; if (current.length >= currentLimit()) flush(); }
+        }
+
+        String(text).split(/(?<=[.!?…])\s+|\n+/).forEach(function (sentence) {
+          var s = sentence.trim();
+          if (!s) return;
+          if (s.length <= currentLimit()) addPiece(s);
+          else s.split(/[,;]\s*/).forEach(addPiece);
         });
+        flush();
         return out.length ? out : [String(text).trim()];
       }
 
       function nextTick() { return new Promise(function (resolve) { requestAnimationFrame(function () { setTimeout(resolve, 0); }); }); }
 
-      function streamModeLabel() { return ((document.getElementById('stream-mode') || {}).value === 'non-stream') ? 'Non-streaming…' : 'Streaming chunk pertama…'; }
+      // Loading modal intentionally does not show streaming vs non-streaming.
       function setVoiceLoading(on) {
         var p = document.getElementById('play-pause-btn');
         var w = document.getElementById('waveform');
-        if (p) { p.classList.toggle('voice-idle', !!on); p.disabled = true; p.setAttribute('aria-disabled', 'true'); }
-        if (w) w.classList.toggle('voice-idle', !!on);
+        if (on) {
+          // Player + waveform stay opacity .4 until first generated audio.
+          if (p) { p.classList.add('voice-idle'); p.disabled = true; p.setAttribute('aria-disabled', 'true'); }
+          if (w) w.classList.add('voice-idle');
+        }
+        // setVoiceLoading(false) does NOT make them opaque; first audio scheduling does.
         updatePerfStats();
       }
 
@@ -1210,7 +1347,7 @@ setInterval(() => console.table({
       }
       window.addEventListener('load', function(){ setTimeout(updatePerfStats, 0); });
 
-      // Playback & Mouth Lip-Sync Animation — driven by the real audio element
+      // Playback & mouth sync — WebAudio global stream clock; no `<audio>` playQueue, no sliding.
       var isPlaying = false;
       var progressIdx = 0;
       var playTimer = null;
@@ -1220,11 +1357,6 @@ setInterval(() => console.table({
       var generateBtn = document.getElementById('generate-btn');
       var engineStatus = document.getElementById('engine-status');
       var rtfBadge = document.getElementById('rtf-badge');
-      var audioEl = document.createElement('audio');
-      audioEl.preload = 'auto';
-      audioEl.style.display = 'none';
-      document.body.appendChild(audioEl);
-      var currentAudioUrl = null;
 
       function updateBars(activeIndex) {
         bars.forEach(function (bar, i) {
@@ -1245,68 +1377,107 @@ setInterval(() => console.table({
       }
 
       function syncVisual() {
-        if (!audioEl.duration || !isFinite(audioEl.duration)) return;
-        progressIdx = Math.min(bars.length - 1, Math.floor((audioEl.currentTime / audioEl.duration) * (bars.length - 1)));
+        var ctx = ensureAudioCtx();
+        var now = ctx.currentTime;
+        var t0 = streamStartTime === null ? now : streamStartTime;
+        var generated = Math.max(0, nextStartTime - t0);
+        var streamTime = Math.max(0, now - t0);
+        var total = Math.max(generated, streamTime + 0.001);
+        progressIdx = Math.min(bars.length - 1, Math.floor((streamTime / total) * (bars.length - 1)));
         updateBars(progressIdx);
-        // Talking sprite follows actual audio clock, not streaming chunk boundaries.
-        var frame = Math.floor(audioEl.currentTime * 8);
+        var frame = Math.floor(streamTime * 8);
         var mKey = isPlaying ? mouthKeys[frame % mouthKeys.length] : 'mouth-0';
         setSpriteBlink(talkingSprite, mKey, 36);
+        window.__kapasStats.streamDebug = {
+          chunksDone: streamChunksDone,
+          chunksTotal: streamChunksTotal,
+          pending: streamPending,
+          nextSend: streamNextToSend,
+          nextStartTime: nextStartTime,
+          audioNow: now,
+          audioState: ctx.state,
+          activeSources: activeSources.length,
+          ahead: scheduledAheadSeconds()
+        };
+        pumpStreamingChunks();
+        if (
+          streamActive &&
+          streamChunksDone >= streamChunksTotal &&
+          streamPending === 0 &&
+          nextStartTime > 0 &&
+          now >= nextStartTime - 0.005 &&
+          activeSources.length === 0
+        ) {
+          streamActive = false;
+          setPlaybackUI(false);
+          progressIdx = bars.length - 1;
+          updateBars(progressIdx);
+          setSpriteBlink(talkingSprite, 'mouth-0', 36);
+          setSprite(heroSprite, 'idle-1');
+        }
       }
 
       function beginVisualSync() {
-        if (playTimer) clearInterval(playTimer);
-        playTimer = setInterval(syncVisual, 80);
+        if (!playTimer) playTimer = setInterval(syncVisual, 80);
       }
 
       function stopPlayback(reset) {
-        playQueue = [];
-        audioEl.pause();
-        if (reset) { try { audioEl.currentTime = 0; } catch (e) {} }
+        if (reset) {
+          streamToken += 1;
+          streamActive = false;
+          streamChunks = [];
+          streamChunksTotal = 0;
+          streamChunksDone = 0;
+          streamPending = 0;
+          streamNextToSend = 0;
+          nextStartTime = 0;
+          streamStartTime = null;
+        }
+        activeSources.forEach(function (item) {
+          try { item.source.stop(); } catch (e) {}
+          try { item.source.disconnect(); } catch (e) {}
+          try { item.gain.disconnect(); } catch (e) {}
+        });
+        activeSources = [];
         if (playTimer) { clearInterval(playTimer); playTimer = null; }
         if (reset) progressIdx = 0;
         setPlaybackUI(false);
         setSpriteBlink(talkingSprite, 'mouth-0', 36);
         setSprite(heroSprite, 'idle-1');
         updateBars(progressIdx);
+        if (reset && audioCtx && audioCtx.state === 'suspended') {
+          var p = audioCtx.resume();
+          if (p && p.catch) p.catch(function (err) { console.warn(err); });
+        }
       }
 
       function startPlayback() {
-        if (!audioEl.src) return;
-        if (audioEl.ended || (audioEl.duration && audioEl.currentTime >= audioEl.duration - 0.05)) {
-          try { audioEl.currentTime = 0; } catch (e) {}
-        }
-        var p = audioEl.play();
+        var ctx = ensureAudioCtx();
+        var p = ctx.resume();
         if (p && p.catch) p.catch(function (err) {
           if (engineStatus) engineStatus.textContent = 'Tekan play untuk mendengar';
           console.warn(err);
         });
+        setPlaybackUI(true);
+        beginVisualSync();
       }
 
-      audioEl.addEventListener('play', function () { setPlaybackUI(true); beginVisualSync(); });
-      audioEl.addEventListener('pause', function () {
+      function pausePlayback() {
+        if (audioCtx && audioCtx.state === 'running') {
+          var p = audioCtx.suspend();
+          if (p && p.catch) p.catch(function (err) { console.warn(err); });
+        }
         setPlaybackUI(false);
-        if (playTimer) { clearInterval(playTimer); playTimer = null; }
-      });
-      audioEl.addEventListener('timeupdate', syncVisual);
-      audioEl.addEventListener('ended', function () {
-        setPlaybackUI(false);
-        if (playTimer) { clearInterval(playTimer); playTimer = null; }
-        if (playQueue.length) { var next = playQueue.shift(); if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl); currentAudioUrl = next; audioEl.src = next; audioEl.play(); return; }
-        progressIdx = bars.length - 1;
-        updateBars(progressIdx);
-        setSpriteBlink(talkingSprite, 'mouth-0', 36);
-        setSprite(heroSprite, 'idle-1');
-      });
+      }
 
       if (playPauseBtn) {
         playPauseBtn.addEventListener('click', function () {
-          if (!audioEl.src) {
+          if (!streamActive && (!lastPcm || !lastPcm.length)) {
             if (engineStatus) engineStatus.textContent = 'Jana suara dulu';
             return;
           }
-          if (audioEl.paused) startPlayback();
-          else stopPlayback(false);
+          if (isPlaying) pausePlayback();
+          else startPlayback();
         });
       }
 
@@ -1413,38 +1584,33 @@ setInterval(() => console.table({
       });
 
       async function initKapas() {
-        KapasG2P = window.KapasG2P;
-        KapasVoice = window.KapasVoice;
-        if (!KapasG2P || !KapasVoice) throw new Error('runtime scripts not loaded');
-        if (VOICE_MOD) return true;
+        if (kapasWorkerReady) return kapasWorkerReady;
         if (engineStatus) engineStatus.textContent = 'Memuatkan model Kapas...';
         showModelLoading(12);
-        var loaded = 0;
-        function step(label) { loaded += 1; setModelLoadingProgress(12 + loaded * 20); if (label) setLoadingDetail(label); }
+        setLoadingDetail('kapas-worker.js · snt_g2p + snt_voice WASM · weights.q8h.bin · front/dec meta + golden · no ONNX in browser');
         try {
-          [G2P_MOD, VOICE_MOD, VOICE_META, HYBRID_MANIFEST, FRONT_GOLDEN, DEC_GOLDEN, FRONT_META_BYTES, DEC_META_BYTES, WEIGHTS_BYTES] = await Promise.all([
-            KapasG2P({ locateFile: function (x) { return 'voice/' + x; } }).then(function (m) { step('snt_g2p.js + snt_g2p.wasm + snt_g2p.data'); return m; }),
-            KapasVoice({ locateFile: function (x) { return 'voice/' + x; } }).then(function (m) { step('snt_voice.js + snt_voice.wasm'); return m; }),
-            fetch('voice/meta.json').then(function (r) { return r.json(); }).then(function (m) { step('voice/meta.json'); return m; }),
-            fetch('voice/manifest.q8h.json').then(function (r) { return r.json(); }).then(function (v) { step('voice/manifest.q8h.json'); return v; }),
-            fetch('voice/front_golden.json').then(function (r) { return r.json(); }).then(function (v) { step('voice/front_golden.json'); return v; }),
-            fetch('voice/dec_golden.json').then(function (r) { return r.json(); }).then(function (v) { step('voice/dec_golden.json'); return v; }),
-            fetch('voice/front_meta.bin').then(function (r) { return r.arrayBuffer(); }).then(function (v) { step('voice/front_meta.bin'); return v; }),
-            fetch('voice/dec_meta.bin').then(function (r) { return r.arrayBuffer(); }).then(function (v) { step('voice/dec_meta.bin'); return v; }),
-            fetch('voice/weights.q8h.bin').then(function (r) { return r.arrayBuffer(); }).then(function (v) { step('voice/weights.q8h.bin'); return v; }),
-          ]);
-          FRONT_BYTES = buildVoiceBlob(WEIGHTS_BYTES, HYBRID_MANIFEST, FRONT_GOLDEN, ['duration', 'acoustic'], FRONT_META_BYTES);
-          DEC_BYTES = buildVoiceBlob(WEIGHTS_BYTES, HYBRID_MANIFEST, DEC_GOLDEN, ['decoder'], DEC_META_BYTES);
-          setLoadingDetail('building front/dec blobs from weights.q8h.bin');
-          var ir = G2P_MOD._snt_g2p_init();
-          var setVoice = G2P_MOD.cwrap('snt_g2p_set_voice', 'number', ['string', 'number']);
-          var vr = setVoice('id', 4);
-          setLoadingDetail('Kapas G2P ready · voice id/4 · WASM loaded');
-          console.log('Kapas G2P init=' + ir + ' voice=' + vr);
-          if (engineStatus) engineStatus.textContent = 'Sedia - Kapas WASM';
-          hideModelLoading();
-          return true;
+          kapasWorkerReady = new Promise(function (resolve, reject) {
+            kapasWorker = new Worker('kapas-worker.js');
+            kapasWorker.onmessage = function (e) {
+              var msg = e.data || {};
+              if (msg.type === 'ready') {
+                VOICE_META = { sample_rate: msg.sr || 22050 };
+                streamSampleRate = VOICE_META.sample_rate;
+                setModelLoadingProgress(96);
+                setLoadingDetail('Kapas worker ready · snt_g2p + snt_voice · weights.q8h.bin · voice id/4 · WASM loaded');
+                if (engineStatus) engineStatus.textContent = 'Sedia - Kapas WASM worker';
+                hideModelLoading();
+                resolve(true);
+              } else if (msg.type === 'error' && !msg.id) {
+                reject(new Error(msg.message || 'Kapas worker init failed'));
+              }
+            };
+            kapasWorker.onerror = function (e) { reject(new Error(e.message || 'Kapas worker error')); };
+            kapasWorker.postMessage({ type: 'init' });
+          });
+          return await kapasWorkerReady;
         } catch (err) {
+          kapasWorkerReady = null;
           if (loadingTimer) { clearInterval(loadingTimer); loadingTimer = null; }
           if (loadingOverlay) loadingOverlay.classList.add('hidden');
           if (engineStatus) engineStatus.textContent = 'Error: ' + err.message;
@@ -1498,7 +1664,7 @@ setInterval(() => console.table({
       var voiceRate = 1.0, wavUrl = null;
       async function doSpeak(text) {
         if (!text || !text.trim()) { if (engineStatus) engineStatus.textContent = 'Taip teks Melayu dulu'; return; }
-        showSpeechLoading('Menjana suara…', 'snt_g2p + snt_voice WASM · weights.q8h.bin · no ONNX in browser');
+        showSpeechLoading('Menjana suara…', 'kapas-worker · snt_g2p + snt_voice WASM · weights.q8h.bin · no ONNX in browser');
         setVoiceLoading(true);
         await nextTick();
         var voiceOk = await initKapas();
@@ -1506,47 +1672,95 @@ setInterval(() => console.table({
         setVoiceLoading(false);
         window.__kapasStats.voiceReadyMs = performance.now();
         updatePerfStats();
-        showSpeechLoading('Menjana suara…', streamModeLabel());
+        showSpeechLoading('Menjana suara…', 'kapas-worker · snt_g2p + snt_voice WASM · weights.q8h.bin · no ONNX in browser');
         await nextTick();
+
         stopPlayback(true);
-        if (currentAudioUrl) { URL.revokeObjectURL(currentAudioUrl); currentAudioUrl = null; }
-        playQueue = []; lastPcmParts = [];
+        lastPcmParts = [];
+        lastPcm = null;
         progressIdx = 0; setSprite(heroSprite, 'emotions-4');
         if (engineStatus) engineStatus.textContent = 'Menjana suara...';
+
         var vs = document.getElementById('voice-select');
         var key = (vs && vs.value) || 'katijah';
         var style = VOICE_STYLES[key] || VOICE_STYLES.katijah;
         voiceRate = 1.0;
         var streamMode = (document.getElementById('stream-mode') && document.getElementById('stream-mode').value) || 'stream';
-        var streamChunks = (streamMode === 'non-stream') ? [text.trim()] : splitStreamingText(text.trim(), 50);
+        var chunks = (streamMode === 'non-stream') ? [text.trim()] : splitStreamingText(text.trim(), 120);
+        var token = streamToken;
+
+        streamChunks = chunks;
+        streamChunksTotal = chunks.length;
+        streamChunksDone = 0;
+        streamPending = 0;
+        streamNextToSend = 0;
+        streamStyle = style;
+        streamSamples = 0;
+        streamIds = 0;
+        streamUnderruns = 0;
+        streamT0 = performance.now();
+        window.__kapasStats.firstAudioMs = 0;
+        window.__kapasStats.numChunks = streamChunksTotal;
+
         try {
           await nextTick();
-          var t0 = performance.now();
-          var totalSamples = 0, totalIds = 0;
-          for (var i = 0; i < streamChunks.length; i++) {
-            var res = synthesize(streamChunks[i], style);
-            var pcm = shapeVoice(res.pcm, res.sr, style);
-            lastPcmParts.push(pcm);
-            rebuildLastPcm(res.sr);
-            totalSamples += pcm.length; totalIds += res.ids;
-            queueAudioChunk(pcm, res.sr);
-            if (i === 0) {
-              hideSpeechLoading();
-              if (engineStatus) engineStatus.textContent = 'Menjana… ' + (streamMode === 'non-stream' ? 'non-streaming' : 'streaming') + ' ' + streamChunks.length + ' bahagian';
-            }
-          }
-          var sr = (VOICE_META.sample_rate || 22050);
-          var dur = totalSamples / sr;
-          var wall = (performance.now() - t0) / 1000;
-          window.__kapasStats.synthesisMs = wall * 1000;
-          window.__kapasStats.rtf = dur ? (wall / dur) : null;
-          if (rtfBadge) { var sp = rtfBadge.querySelector('span'); if (sp) sp.textContent = 'RTF: ' + (wall / dur).toFixed(2) + 'x'; }
-          updatePerfStats();
-          var combinedPcm = rebuildLastPcm(sr);
-          lastPcm = combinedPcm;
-          if (engineStatus) engineStatus.textContent = 'Sedia - ' + totalIds + ' fonem · ' + dur.toFixed(1) + 's · ' + streamMode + ' · WAV ready';
+          var sr = streamSampleRate || 22050;
+
+          await new Promise(function (resolve, reject) {
+            kapasWorker.onmessage = function (e) {
+              var msg = e.data || {};
+              if (msg.token !== token) return;
+
+              if (msg.type === 'error') {
+                streamPending = Math.max(0, streamPending - 1);
+                hideSpeechLoading();
+                reject(new Error(msg.message || 'Kapas worker synthesis failed'));
+                return;
+              }
+              if (msg.type !== 'pcm') return;
+
+              streamPending = Math.max(0, streamPending - 1);
+              var pcm = shapeVoice(msg.pcm, msg.sr, style);
+              sr = msg.sr || sr;
+
+              lastPcmParts.push(pcm);
+              streamSamples += pcm.length;
+              streamIds += msg.ids || 0;
+              streamSampleRate = sr;
+
+              scheduleGapless(pcm, sr);
+              streamChunksDone += 1;
+
+              if (streamChunksDone === 1) {
+                hideSpeechLoading();
+                if (engineStatus) engineStatus.textContent = 'Menjana… ' + (streamMode === 'non-stream' ? 'non-streaming' : 'gapless streaming') + ' ' + streamChunksTotal + ' bahagian';
+              }
+
+              pumpStreamingChunks();
+
+              if (streamChunksDone >= streamChunksTotal && streamPending === 0) {
+                hideSpeechLoading();
+                var wall = (performance.now() - streamT0) / 1000;
+                var dur = sr ? streamSamples / sr : 0;
+                window.__kapasStats.synthesisMs = wall * 1000;
+                window.__kapasStats.rtf = dur ? (wall / dur) : null;
+                window.__kapasStats.streamUnderruns = streamUnderruns;
+                window.__kapasStats.bufferedAheadSeconds = scheduledAheadSeconds();
+                window.__kapasStats.totalSamples = streamSamples;
+                if (rtfBadge) { var sp = rtfBadge.querySelector('span'); if (sp) sp.textContent = 'RTF: ' + (dur ? (wall / dur).toFixed(2) : '0.00') + 'x'; }
+                var combinedPcm = rebuildLastPcm(sr);
+                lastPcm = combinedPcm;
+                updatePerfStats();
+                if (engineStatus) engineStatus.textContent = 'Sedia - ' + streamIds + ' fonem · ' + dur.toFixed(1) + 's · ' + streamMode + ' · gapless · WAV ready';
+                resolve();
+              }
+            };
+
+            pumpStreamingChunks();
+          });
         } catch (err) {
           hideSpeechLoading();
+          streamActive = false;
           if (engineStatus) engineStatus.textContent = 'Error: ' + err.message; console.error(err);
         }
       }
@@ -1555,24 +1769,24 @@ setInterval(() => console.table({
         var box = document.getElementById('tts-input');
         doSpeak(box ? box.value : '');
       });
-      if (wavBtn) wavBtn.addEventListener('click', function () {
-        if (!lastPcm) { if (wavLabel) wavLabel.textContent = 'Jana dulu'; return; }
-        if (wavUrl) URL.revokeObjectURL(wavUrl);
-        wavUrl = URL.createObjectURL(wavBlob(lastPcm, VOICE_META.sample_rate || 22050));
-        var a = document.createElement('a'); a.href = wavUrl; a.download = 'kapas.wav'; a.click();
-      });
-
-      // .WAV button tactile confirmation with starry-eyes mascot icon
+      // `.WAV`: attach after `wavBtn` exists; combined `lastPcm`, not streaming chunks.
       var wavBtn = document.getElementById('wav-btn');
       var wavIcon = document.getElementById('wav-icon');
       var wavLabel = document.getElementById('wav-label');
       if (wavBtn && wavLabel) {
         wavBtn.addEventListener('click', function () {
+          if (!lastPcm) { wavLabel.textContent = 'Jana dulu'; return; }
+          if (wavUrl) URL.revokeObjectURL(wavUrl);
+          wavUrl = URL.createObjectURL(wavBlob(lastPcm, streamSampleRate || 22050));
+          var a = document.createElement('a');
+          a.href = wavUrl;
+          a.download = 'kapas.wav';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
           if (wavIcon) wavIcon.classList.add('hidden');
-          if (wavMascotIcon) {
-            wavMascotIcon.classList.remove('hidden');
-            setSprite(wavMascotIcon, 'emotions-2');
-          }
+          if (wavMascotIcon) { wavMascotIcon.classList.remove('hidden'); setSprite(wavMascotIcon, 'emotions-2'); }
           wavLabel.textContent = 'kapas.wav ready';
           setTimeout(function () {
             if (wavIcon) wavIcon.classList.remove('hidden');
