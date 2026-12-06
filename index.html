@@ -316,7 +316,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 /* Keep mascot frame size stable while mouth sprites change. */
 #hero-mascot-sprite { width: 96px !important; height: 96px !important; }
-#talking-mascot-sprite { width: 36px !important; height: 36px !important; }
+#talking-mascot-sprite { position: relative !important; left: 0 !important; right: auto !important; top: auto !important; transform: none !important; transition: none !important; width: 36px !important; height: 36px !important; }
 
 /* Talking sprite: stable cell, blinking sprite changes, no sliding. */
 #talking-mascot-sprite { width: 36px !important; height: 36px !important; transform: none !important; transition: none !important; animation: kapas-sprite-blink 160ms step-end infinite !important; }
@@ -1228,9 +1228,10 @@ setInterval(() => console.table({
         if (!audioEl.duration || !isFinite(audioEl.duration)) return;
         progressIdx = Math.min(bars.length - 1, Math.floor((audioEl.currentTime / audioEl.duration) * (bars.length - 1)));
         updateBars(progressIdx);
-        var mKey = mouthKeys[progressIdx % mouthKeys.length];
+        // Talking sprite follows actual audio clock, not streaming chunk boundaries.
+        var frame = Math.floor(audioEl.currentTime * 8);
+        var mKey = isPlaying ? mouthKeys[frame % mouthKeys.length] : 'mouth-0';
         setSpriteBlink(talkingSprite, mKey, 36);
-        // Keep hero stable; only the small talking sprite blinks.
       }
 
       function beginVisualSync() {
