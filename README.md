@@ -98,3 +98,15 @@ Generated with the MIT Kapas JS core; no cloud inference claim.
 - `kamarul` lower-pitch voice, `kamarul-01.wav`: <audio controls src="https://raw.githubusercontent.com/suarify/kapas-tts-js/main/samples/kamarul-01.wav"></audio> [download kamarul-01.wav](https://raw.githubusercontent.com/suarify/kapas-tts-js/main/samples/kamarul-01.wav)
 
 All sample files: [samples/](https://github.com/suarify/kapas-tts-js/tree/main/samples) · [samples.json](https://raw.githubusercontent.com/suarify/kapas-tts-js/main/samples/samples.json)
+
+
+## GitHub topics / keywords
+
+keyword, keywords, 	ag, 	ags, label, description, github-topic, 	opic, discoverability, kapas, kapas-tts, kapas-tts-js, kapas-tts-py, kapas-tts, kapasTTS, kapas-g2p, kapas-voice, suarify, suari-fai, malay-tts, malay, malay-only, ahasa-melayu, malay-language, 	ext-to-speech, speech-synthesis, 	ts, smallest-malay-tts, lightest-malay-tts, 	iny-tts, ultralight, low-power, on-device, offline, offline-tts, 
+o-cloud, edge-ai, edge-tts, mcu-tts, esp32-tts, webassembly, wasm, snt, espeak-ms, streaming, gapless, chunked-streaming, javascript, js, 
+pm, mit, mit-license, open-source, katijah, kamarul, ina, hakim, manja, 
+adio, sample-audio, sample-wav, 
+asi-lemak, ssalamualaikum, jana-suara, 
+ot-certified, 
+o-webgpu, 
+o-onnx.
