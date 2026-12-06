@@ -2,20 +2,19 @@
 // One trained 513k-param model + a palette of voice styles created at
 // synthesis time (pitch, brightness, bass and bandwidth shaping).
 //
-// Runtime: bundled WebAssembly modules (see THIRD_PARTY_NOTICES.md).
-// The UMD factories are injected as classic scripts; we expose them under our
-// own names (KapasG2P / KapasVoice) so application code never uses the
-// upstream name. Weights are fetched lazily and cached.
+// Runtime: clean-room JS G2P + bundled voice WASM.
+// No espeak-ng G2P runtime is used. Voice weights are fetched lazily and cached.
 
 const DEFAULT_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/suarify/kapas-tts-js@gh-pages/dist/';
 const DEFAULT_VOICE_BASE = 'https://cdn.jsdelivr.net/gh/suarify/kapas-tts-js@gh-pages/voice/';
-const G2P_SCRIPT = 'snt_g2p.js';
+const CONFIG_FILE = 'piper-phoneme-config.json';
 const VOICE_SCRIPT = 'snt_voice.js';
-const G2P_GLOBAL = 'KapasG2P';     // factory name inside the bundled UMD file
 const VOICE_GLOBAL = 'KapasVoice'; // factory name inside the bundled UMD file
 const MAX_PHONEME_IDS = 1024;
 const DEFAULT_MAX_SECONDS = 20;
 const SR = 22050;
+
+import { createG2P } from './g2p.js';
 
 const scriptLoadPromises = new Map();
 
@@ -124,43 +123,28 @@ export function playAudio(result, options = {}) {
 }
 
 export class KapasTTS {
-  constructor({ G2P, Voice }) {
-    this.G2P = G2P;
+  constructor({ Voice, phonemeIdMap }) {
     this.Voice = Voice;
-    this._setVoice = G2P.cwrap('snt_g2p_set_voice', 'number', ['string', 'number']);
+    this.g2p = createG2P(phonemeIdMap);
     this._cache = new Map();
-    this._voiceName = '';
   }
 
-  static async load({ assetBase = DEFAULT_ASSET_BASE } = {}) {
+  static async load({ assetBase = DEFAULT_ASSET_BASE, voiceBase = DEFAULT_VOICE_BASE } = {}) {
     if (typeof document === 'undefined') throw new Error('@suarify/kapas-tts is browser-only');
-    await Promise.all([
-      loadScript(joinUrl(assetBase, G2P_SCRIPT)),
-      loadScript(joinUrl(assetBase, VOICE_SCRIPT)),
-    ]);
-    const g2pFactory = window[G2P_GLOBAL];
+    await loadScript(joinUrl(assetBase, VOICE_SCRIPT));
     const voiceFactory = window[VOICE_GLOBAL];
-    if (typeof g2pFactory !== 'function' || typeof voiceFactory !== 'function')
-      throw new Error('@suarify/kapas-tts: runtime factories missing');
+    if (typeof voiceFactory !== 'function')
+      throw new Error('@suarify/kapas-tts: voice runtime factory missing');
     const locateFile = (name) => joinUrl(assetBase, name);
-    const [G2P, Voice] = await Promise.all([
-      g2pFactory({ locateFile }),
-      voiceFactory({ locateFile }),
-    ]);
-    window.KapasG2P = G2P;
+    const Voice = await voiceFactory({ locateFile });
     window.KapasVoice = Voice;
-    const rc = G2P._snt_g2p_init();
-    if (rc !== 0) throw new Error('@suarify/kapas-tts: G2P init rc=' + rc);
-    return new KapasTTS({ G2P, Voice });
+    const config = await fetch(joinUrl(voiceBase, CONFIG_FILE)).then((r) => {
+      if (!r.ok) throw new Error('@suarify/kapas-tts: missing ' + CONFIG_FILE);
+      return r.json();
+    });
+    return new KapasTTS({ Voice, phonemeIdMap: config.phoneme_id_map });
   }
 
-  _selectVoice(meta) {
-    const name = meta.espeak_voice || 'id';
-    if (this._voiceName === name) return;
-    const rc = this._setVoice(name, meta.g2p_voice_slot ?? 4);
-    if (rc !== 0) throw new Error('@suarify/kapas-tts: set_voice("' + name + '") rc=' + rc);
-    this._voiceName = name;
-  }
 
   async loadVoice(key = 'kapas', { voiceBase = DEFAULT_VOICE_BASE } = {}) {
     if (this._cache.has(key)) return this._cache.get(key);
@@ -184,19 +168,9 @@ export class KapasTTS {
   } = {}) {
     if (!text || !text.trim()) throw new Error('@suarify/kapas-tts: empty text');
     const bundle = await this.loadVoice(voice, { voiceBase: voiceFilesBase || voiceBase });
-    this._selectVoice(bundle.meta);
-    const G = this.G2P, V = this.Voice;
-
-    const bytes = G.lengthBytesUTF8(text) + 1;
-    const tp = G._malloc(bytes);
-    G.stringToUTF8(text, tp, bytes);
-    const op = G._malloc(MAX_PHONEME_IDS * 4);
-    let n;
-    try { n = G._snt_g2p_text_to_ids(tp, op, MAX_PHONEME_IDS); }
-    finally { G._free(tp); }
-    if (n <= 0) { G._free(op); throw new Error('@suarify/kapas-tts: phonemizer rc=' + n); }
-    const ids = new Int32Array(G.HEAP32.buffer, op, n).slice();
-    G._free(op);
+    const V = this.Voice;
+    const ids = this.g2p.textToIds(text);
+    if (ids.length <= 2) throw new Error('@suarify/kapas-tts: no phonemes produced');
 
     const fp = V._malloc(bundle.front.byteLength);
     V.HEAPU8.set(new Uint8Array(bundle.front), fp);

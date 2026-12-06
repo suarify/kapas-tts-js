@@ -1,12 +1,7 @@
 # Third-party notices
 
-The bundled WebAssembly runtime (`dist/snt_g2p.*`, `dist/snt_voice.*`) is
-derived from an open-source tiny neural TTS stack licensed GPL-3.0-or-later.
-It is included so the Kapas model can run fully in the browser.
+This `feature/mit-js` branch uses a clean-room JS G2P and does not ship the espeak-ng/Piper G2P WASM in the npm package.
 
-- Runtime source: the vendored runtime source
-- License: GPL-3.0-or-later (see https://www.gnu.org/licenses/gpl-3.0.html)
-- espeak-ng phonemizer data: GPL-3.0-or-later
+The npm tarball contains only `dist/index.js`, `dist/g2p.js`, `dist/snt_voice.js`, `dist/snt_voice.wasm`, voice config/data files, and README. No `snt_g2p.*` files are included.
 
-The Kapas model weights are released under MIT (the training teacher was an
-MIT-licensed Piper voice). Application code in this repository is GPL-3.0-or-later.
+The voice WASM runtime is MIT (Kapas/Piper runtime kernel). Model weights are MIT. Permissive transitive build/runtime packages are not bundled.
