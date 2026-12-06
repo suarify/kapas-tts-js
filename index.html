@@ -344,6 +344,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 @keyframes speech-loading-spin { to { transform: rotate(360deg); } }
 #stream-mode { border: 1.5px solid #1E1D1B; border-radius: 999px; background: #FAF8F5; padding: .5rem .75rem; font-size: .85rem; }
 #talking-mascot-sprite { transition: none !important; animation: kapas-sprite-blink 160ms step-end infinite !important; transform: none !important; }
+
+.perf-stats { margin-top:.5rem; padding:.5rem .65rem; border:1px solid rgba(30,29,27,.18); border-radius:.75rem; background:rgba(255,255,255,.55); font-size:.72rem; color:#5c5a55; }
+.perf-stats summary { cursor:pointer; font-weight:700; color:#1E1D1B; }
+.perf-stats dl { display:grid; grid-template-columns:1fr auto; gap:.15rem .6rem; margin:.5rem 0 0; }
+.perf-stats dt { overflow-wrap:anywhere; }
+.perf-stats dd { margin:0; text-align:right; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:#1E1D1B; }
   </style>
 </head>
 
@@ -619,6 +625,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   <span id="wav-label" class="font-mono text-mono-sm" data-design-text-token="mono-sm">.WAV</span>
                 </button>
               </div>
+
+          <details id="perf-stats" class="perf-stats" aria-label="Performance stats">
+            <summary>Perf stats</summary>
+            <dl id="perf-stats-list">
+              <dt>TTFB</dt><dd data-perf="ttfb">—</dd>
+              <dt>Load</dt><dd data-perf="load">—</dd>
+              <dt>FCP</dt><dd data-perf="fcp">—</dd>
+              <dt>Voice ready</dt><dd data-perf="voiceReady">—</dd>
+              <dt>First audio</dt><dd data-perf="firstAudio">—</dd>
+              <dt>Synthesis</dt><dd data-perf="synthesis">—</dd>
+              <dt>RTF</dt><dd data-perf="rtf">—</dd>
+              <dt>Transfer</dt><dd data-perf="transfer">—</dd>
+              <dt>Raw</dt><dd data-perf="raw">—</dd>
+              <dt>JS heap</dt><dd data-perf="heap">—</dd>
+              <dt>Requests</dt><dd data-perf="requests">—</dd>
+            </dl>
+          </details>
             </footer>
           </article>
         </section>
@@ -1070,6 +1093,8 @@ setInterval(() => console.table({
         var url = URL.createObjectURL(wavBlob(pcm, sr));
         if (playPauseBtn) { playPauseBtn.disabled = false; playPauseBtn.setAttribute('aria-disabled', 'false'); }
         if (talkingSprite) talkingSprite.classList.remove('is-disabled');
+        if (!window.__kapasStats.firstAudioMs) { window.__kapasStats.firstAudioMs = performance.now(); }
+        updatePerfStats();
         if (playQueue.length === 0 && (audioEl.paused || !audioEl.src)) {
           if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
           currentAudioUrl = url;
@@ -1107,7 +1132,45 @@ setInterval(() => console.table({
         var w = document.getElementById('waveform');
         if (p) { p.classList.toggle('voice-idle', !!on); p.disabled = true; p.setAttribute('aria-disabled', 'true'); }
         if (w) w.classList.toggle('voice-idle', !!on);
+        updatePerfStats();
       }
+
+
+      window.__kapasStats = window.__kapasStats || {};
+      function fmtMs(v) { return (v === null || v === undefined || !isFinite(v)) ? '—' : Math.round(v) + ' ms'; }
+      function fmtBytes(v) { if (!isFinite(v)) return '—'; if (v >= 1048576) return (v/1048576).toFixed(2)+' MB'; if (v >= 1024) return (v/1024).toFixed(1)+' KB'; return Math.round(v)+' B'; }
+      function updatePerfStats() {
+        var list = document.getElementById('perf-stats-list');
+        if (!list) return;
+        var n = performance.getEntriesByType('navigation')[0];
+        var paint = performance.getEntriesByType('paint').find(function(p){ return p.name === 'first-contentful-paint'; });
+        var rs = performance.getEntriesByType('resource');
+        var transfer = 0, raw = 0;
+        rs.forEach(function(e){ transfer += e.transferSize || 0; raw += e.decodedBodySize || 0; });
+        var mem = performance.memory;
+        var stats = window.__kapasStats || {};
+        var vals = {
+          ttfb: n ? n.responseStart - n.startTime : null,
+          load: n ? n.loadEventEnd - n.startTime : null,
+          fcp: paint ? paint.startTime : null,
+          voiceReady: stats.voiceReadyMs,
+          firstAudio: stats.firstAudioMs,
+          synthesis: stats.synthesisMs,
+          rtf: stats.rtf,
+          transfer: transfer,
+          raw: raw + (n ? n.decodedBodySize : 0),
+          heap: mem ? mem.usedJSHeapSize : null,
+          requests: rs.length
+        };
+        list.querySelectorAll('[data-perf]').forEach(function(el){
+          var k = el.getAttribute('data-perf');
+          if (k === 'rtf') el.textContent = isFinite(vals[k]) ? vals[k].toFixed(2) + 'x' : '—';
+          else if (k === 'transfer' || k === 'raw' || k === 'heap') el.textContent = fmtBytes(vals[k]);
+          else if (k === 'requests') el.textContent = vals[k];
+          else el.textContent = fmtMs(vals[k]);
+        });
+      }
+      window.addEventListener('load', updatePerfStats);
 
       // Playback & Mouth Lip-Sync Animation — driven by the real audio element
       var isPlaying = false;
@@ -1387,6 +1450,8 @@ setInterval(() => console.table({
         var voiceOk = await initKapas();
         if (!voiceOk) { hideSpeechLoading(); setVoiceLoading(false); return; }
         setVoiceLoading(false);
+        window.__kapasStats.voiceReadyMs = performance.now();
+        updatePerfStats();
         showSpeechLoading('Menjana suara…', streamModeLabel());
         await nextTick();
         stopPlayback(true);
@@ -1419,7 +1484,10 @@ setInterval(() => console.table({
           var sr = (VOICE_META.sample_rate || 22050);
           var dur = totalSamples / sr;
           var wall = (performance.now() - t0) / 1000;
+          window.__kapasStats.synthesisMs = wall * 1000;
+          window.__kapasStats.rtf = dur ? (wall / dur) : null;
           if (rtfBadge) { var sp = rtfBadge.querySelector('span'); if (sp) sp.textContent = 'RTF: ' + (wall / dur).toFixed(2) + 'x'; }
+          updatePerfStats();
           if (engineStatus) engineStatus.textContent = 'Sedia - ' + totalIds + ' fonem · ' + dur.toFixed(1) + 's · ' + streamMode;
         } catch (err) {
           hideSpeechLoading();
