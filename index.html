@@ -355,6 +355,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 #hero-mascot-sprite { position: relative; left: 8px; background-color: #fff; mix-blend-mode: normal !important; }
 #hero-mascot-btn { background: #fff !important; }
 #talking-mascot-sprite { position: relative !important; left: 0 !important; right: auto !important; top: auto !important; transform: none !important; transition: none !important; animation: kapas-sprite-blink 160ms step-end infinite !important; will-change: opacity; }
+
+/* Keep hero mascot inside circle; white background on circle. */
+#hero-mascot-btn { background: #fff !important; overflow: hidden !important; border-radius: 9999px !important; }
+#hero-mascot-sprite {
+  width: 88px !important; height: 88px !important;
+  max-width: 88px !important; max-height: 88px !important;
+  position: relative !important; left: 4px !important; right: auto !important; top: auto !important;
+  transform: none !important; transition: none !important;
+  overflow: hidden !important; background-color: transparent !important;
+  background-repeat: no-repeat !important; background-position: center !important;
+  margin: auto !important; border-radius: 9999px !important;
+  mix-blend-mode: normal !important;
+}
   </style>
 </head>
 
