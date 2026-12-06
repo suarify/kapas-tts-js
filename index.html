@@ -520,7 +520,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   Memuatkan Model Kapas...
                 </span>
                 <span id="loading-subtitle" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">
-                  Loading WASM + voice weights (~2 MB)
+                  Loading KapasG2P + KapasVoice WASM + q8h voice weights
+                </span>
+
+                <span id="loading-detail" class="font-mono text-[10px] leading-relaxed text-on-surface-variant" data-design-text-token="mono-xs">
+                  snt_g2p.js + snt_g2p.wasm + snt_g2p.data · snt_voice.js + snt_voice.wasm · weights.q8h.bin · front/dec meta + golden
                 </span>
               </div>
               <div class="w-full max-w-xs h-3 rounded-full bg-surface border-[1.5px] border-outline overflow-hidden">
@@ -1008,9 +1012,17 @@ setInterval(() => console.table({
       var jumpKeys = ['jump-0', 'jump-1', 'jump-2', 'jump-3', 'jump-4', 'jump-5'];
       var jumpStep = 0;
 
+      function setLoadingDetail(msg) {
+        var a = document.getElementById('loading-subtitle');
+        var b = document.getElementById('speech-loading-sub');
+        var c = document.getElementById('loading-detail');
+        if (msg) { if (a) a.textContent = msg; if (b) b.textContent = msg; if (c) c.textContent = msg; }
+      }
+
       function showModelLoading(pct) {
         if (!loadingOverlay || !loadingBar) return;
         loadingOverlay.classList.remove('hidden');
+        setLoadingDetail('snt_g2p + snt_voice WASM · weights.q8h.bin · front/dec meta + golden · no ONNX in browser');
         loadingBar.style.width = Math.max(8, Math.min(96, pct)) + '%';
         if (!loadingTimer) {
           loadingTimer = setInterval(function () {
@@ -1074,6 +1086,7 @@ setInterval(() => console.table({
         var s = document.getElementById('speech-loading-sub');
         if (t) t.textContent = title || 'Menjana suara…';
         if (s) s.textContent = sub || 'Model Kapas sedang berfungsi';
+        setLoadingDetail(sub || 'Model Kapas sedang berfungsi');
         el.classList.remove('hidden');
         var sprite = el.querySelector('.speech-loading-sprite');
         if (sprite && typeof setSprite === 'function') setSprite(sprite, 'jump-0');
@@ -1386,24 +1399,26 @@ setInterval(() => console.table({
         if (engineStatus) engineStatus.textContent = 'Memuatkan model Kapas...';
         showModelLoading(12);
         var loaded = 0;
-        function step() { loaded += 1; setModelLoadingProgress(12 + loaded * 20); }
+        function step(label) { loaded += 1; setModelLoadingProgress(12 + loaded * 20); if (label) setLoadingDetail(label); }
         try {
           [G2P_MOD, VOICE_MOD, VOICE_META, HYBRID_MANIFEST, FRONT_GOLDEN, DEC_GOLDEN, FRONT_META_BYTES, DEC_META_BYTES, WEIGHTS_BYTES] = await Promise.all([
-            KapasG2P({ locateFile: function (x) { return 'voice/' + x; } }).then(function (m) { step(); return m; }),
-            KapasVoice({ locateFile: function (x) { return 'voice/' + x; } }).then(function (m) { step(); return m; }),
-            fetch('voice/meta.json').then(function (r) { return r.json(); }).then(function (m) { step(); return m; }),
-            fetch('voice/manifest.q8h.json').then(function (r) { return r.json(); }).then(function (v) { step(); return v; }),
-            fetch('voice/front_golden.json').then(function (r) { return r.json(); }).then(function (v) { step(); return v; }),
-            fetch('voice/dec_golden.json').then(function (r) { return r.json(); }).then(function (v) { step(); return v; }),
-            fetch('voice/front_meta.bin').then(function (r) { return r.arrayBuffer(); }).then(function (v) { step(); return v; }),
-            fetch('voice/dec_meta.bin').then(function (r) { return r.arrayBuffer(); }).then(function (v) { step(); return v; }),
-            fetch('voice/weights.q8h.bin').then(function (r) { return r.arrayBuffer(); }).then(function (v) { step(); return v; }),
+            KapasG2P({ locateFile: function (x) { return 'voice/' + x; } }).then(function (m) { step('snt_g2p.js + snt_g2p.wasm + snt_g2p.data'); return m; }),
+            KapasVoice({ locateFile: function (x) { return 'voice/' + x; } }).then(function (m) { step('snt_voice.js + snt_voice.wasm'); return m; }),
+            fetch('voice/meta.json').then(function (r) { return r.json(); }).then(function (m) { step('voice/meta.json'); return m; }),
+            fetch('voice/manifest.q8h.json').then(function (r) { return r.json(); }).then(function (v) { step('voice/manifest.q8h.json'); return v; }),
+            fetch('voice/front_golden.json').then(function (r) { return r.json(); }).then(function (v) { step('voice/front_golden.json'); return v; }),
+            fetch('voice/dec_golden.json').then(function (r) { return r.json(); }).then(function (v) { step('voice/dec_golden.json'); return v; }),
+            fetch('voice/front_meta.bin').then(function (r) { return r.arrayBuffer(); }).then(function (v) { step('voice/front_meta.bin'); return v; }),
+            fetch('voice/dec_meta.bin').then(function (r) { return r.arrayBuffer(); }).then(function (v) { step('voice/dec_meta.bin'); return v; }),
+            fetch('voice/weights.q8h.bin').then(function (r) { return r.arrayBuffer(); }).then(function (v) { step('voice/weights.q8h.bin'); return v; }),
           ]);
           FRONT_BYTES = buildVoiceBlob(WEIGHTS_BYTES, HYBRID_MANIFEST, FRONT_GOLDEN, ['duration', 'acoustic'], FRONT_META_BYTES);
           DEC_BYTES = buildVoiceBlob(WEIGHTS_BYTES, HYBRID_MANIFEST, DEC_GOLDEN, ['decoder'], DEC_META_BYTES);
+          setLoadingDetail('building front/dec blobs from weights.q8h.bin');
           var ir = G2P_MOD._snt_g2p_init();
           var setVoice = G2P_MOD.cwrap('snt_g2p_set_voice', 'number', ['string', 'number']);
           var vr = setVoice('id', 4);
+          setLoadingDetail('Kapas G2P ready · voice id/4 · WASM loaded');
           console.log('Kapas G2P init=' + ir + ' voice=' + vr);
           if (engineStatus) engineStatus.textContent = 'Sedia - Kapas WASM';
           hideModelLoading();
@@ -1462,7 +1477,7 @@ setInterval(() => console.table({
       var voiceRate = 1.0, wavUrl = null;
       async function doSpeak(text) {
         if (!text || !text.trim()) { if (engineStatus) engineStatus.textContent = 'Taip teks Melayu dulu'; return; }
-        showSpeechLoading('Menjana suara…', 'Memuatkan model Kapas');
+        showSpeechLoading('Menjana suara…', 'snt_g2p + snt_voice WASM · weights.q8h.bin · no ONNX in browser');
         setVoiceLoading(true);
         await nextTick();
         var voiceOk = await initKapas();
