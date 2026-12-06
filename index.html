@@ -1170,7 +1170,7 @@ setInterval(() => console.table({
           else el.textContent = fmtMs(vals[k]);
         });
       }
-      window.addEventListener('load', updatePerfStats);
+      window.addEventListener('load', function(){ setTimeout(updatePerfStats, 0); });
 
       // Playback & Mouth Lip-Sync Animation — driven by the real audio element
       var isPlaying = false;
