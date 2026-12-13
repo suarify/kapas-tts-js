@@ -694,6 +694,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </article>
         </section>
 
+        <!-- Denoiser box: DPDFNet2 on our server, applied to the finished take -->
+        <section id="denoiser-box" class="rounded-lg bg-surface-container border-[1.5px] border-outline tactile-shadow p-lg flex flex-col gap-md" aria-labelledby="denoiser-heading">
+          <div class="flex flex-wrap items-baseline justify-between gap-sm">
+            <h2 id="denoiser-heading" class="font-headline text-title-md text-on-surface">Denoiser - DPDFNet2 10 MB</h2>
+            <span class="font-mono text-mono-sm text-on-surface-variant">server side, 48 kHz</span>
+          </div>
+          <p class="text-sm text-on-surface-variant leading-relaxed">Best denoiser under 100 MB from our bench. It runs on our server because the browser export needs a stateful graph we have not ported safely. Your audio is uploaded for this step only, and nothing else is stored.</p>
+          <div class="flex flex-wrap items-center gap-sm">
+            <button id="dn-use-take" type="button" class="inline-flex items-center justify-center gap-xs rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline px-md py-xs tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:bg-terracotta-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">graphic_eq</span>
+              <span class="font-mono text-mono-sm">Use finished take</span>
+            </button>
+            <label class="inline-flex items-center justify-center gap-xs rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline px-md py-xs tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:bg-terracotta-tint cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
+              <span class="font-mono text-mono-sm">Choose file</span>
+              <input id="dn-file" type="file" accept="audio/*" class="hidden">
+            </label>
+            <button id="dn-run" type="button" disabled class="inline-flex items-center justify-center gap-xs rounded-full bg-terracotta-cta text-on-cta border-[1.5px] border-outline px-md py-xs tactile-shadow-sm tactile-press transition-transform duration-press ease-press disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_fix_high</span>
+              <span class="font-mono text-mono-sm">Denoise</span>
+            </button>
+          </div>
+          <p id="dn-status" class="font-mono text-mono-xs text-on-surface-variant">Pick the finished take or a file, then press Denoise.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
+            <div class="flex flex-col gap-xs">
+              <span class="font-mono text-mono-xs text-on-surface-variant uppercase tracking-wide">Before</span>
+              <audio id="dn-before" controls preload="none" class="w-full"></audio>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <span class="font-mono text-mono-xs text-on-surface-variant uppercase tracking-wide">After</span>
+              <audio id="dn-after" controls preload="none" class="w-full"></audio>
+            </div>
+          </div>
+        </section>
+
         <!-- 3. QUICK-START CODE SAMPLE SECTION -->
         <section aria-labelledby="quickstart-heading" class="flex flex-col gap-md">
           <div class="flex flex-wrap items-baseline justify-between gap-sm">
@@ -1831,6 +1866,70 @@ setInterval(() => console.table({
           if (engineStatus) engineStatus.textContent = 'Error: ' + err.message; console.error(err);
         }
       }
+
+      /* ------------------------------------------------ denoiser box --- */
+      (function () {
+        var useBtn = document.getElementById('dn-use-take');
+        var fileInput = document.getElementById('dn-file');
+        var runBtn = document.getElementById('dn-run');
+        var statusEl = document.getElementById('dn-status');
+        var beforeEl = document.getElementById('dn-before');
+        var afterEl = document.getElementById('dn-after');
+        if (!useBtn || !runBtn) return;
+
+        var source = null; // { pcm: Float32Array, sr: number, label: string }
+
+        function setSource(pcm, sr, label) {
+          source = { pcm: pcm, sr: sr, label: label };
+          beforeEl.src = URL.createObjectURL(wavBlob(pcm, sr));
+          afterEl.removeAttribute('src');
+          runBtn.disabled = false;
+          statusEl.textContent = label + ' loaded, ' + (pcm.length / sr).toFixed(2) + ' s at ' + sr + ' Hz. Press Denoise.';
+        }
+
+        useBtn.addEventListener('click', function () {
+          if (!lastPcm) { statusEl.textContent = 'Generate a take first, or choose a file.'; return; }
+          setSource(lastPcm, streamSampleRate || 22050, 'Finished take');
+        });
+
+        fileInput.addEventListener('change', async function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          statusEl.textContent = 'Decoding ' + f.name + '...';
+          try {
+            var ctx = new (window.AudioContext || window.webkitAudioContext)();
+            var audio = await ctx.decodeAudioData(await f.arrayBuffer());
+            var pcm = new Float32Array(audio.getChannelData(0));
+            await ctx.close();
+            setSource(pcm, audio.sampleRate, f.name);
+          } catch (err) {
+            statusEl.textContent = 'Could not decode that file: ' + (err && err.message ? err.message : err);
+          }
+        });
+
+        runBtn.addEventListener('click', async function () {
+          if (!source) return;
+          runBtn.disabled = true;
+          statusEl.textContent = 'Uploading and denoising with DPDFNet2...';
+          var t0 = performance.now();
+          try {
+            var body = wavBlob(source.pcm, source.sr);
+            var res = await fetch('https://speech-enhance.suarify.my/api/denoise', {
+              method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: body,
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text()).slice(0, 120));
+            var out = await res.blob();
+            var ms = Math.round(performance.now() - t0);
+            afterEl.src = URL.createObjectURL(out);
+            statusEl.textContent = 'Done in ' + ms + ' ms. Play Before and After above.';
+            console.info('[denoiser]', source.label, '->', Math.round(out.size / 1024) + ' kB in ' + ms + ' ms');
+          } catch (err) {
+            statusEl.textContent = 'Denoise failed: ' + (err && err.message ? err.message : err);
+          } finally {
+            runBtn.disabled = false;
+          }
+        });
+      })();
 
       if (generateBtn) generateBtn.addEventListener('click', function () {
         var box = document.getElementById('tts-input');
