@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapas denoiser with added noise - reference A/B</title>
+<style>
+  :root { --ink:#111; --mute:#6b6b6b; --line:#e5e5e5; --ok:#15803d; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font:15px/1.55 "Inter",-apple-system,"Segoe UI",Arial,sans-serif; }
+  header { padding:22px clamp(16px,5vw,56px); border-bottom:1px solid var(--line); }
+  .mark { font-weight:700; letter-spacing:-.04em; font-size:22px; }
+  .mark span { font-weight:400; color:var(--mute); }
+  main { max-width:960px; margin:0 auto; padding:clamp(22px,5vw,44px) clamp(16px,5vw,56px) 60px; }
+  h1 { font-size:clamp(26px,4.5vw,40px); letter-spacing:-.05em; line-height:1.05; margin:0 0 10px; }
+  .lede { color:var(--mute); max-width:720px; margin:0 0 22px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 16px; }
+  .lbl { font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--mute); margin:0 4px 0 10px; }
+  .lbl:first-child { margin-left:0; }
+  button { font:inherit; font-size:12px; font-weight:600; padding:8px 12px; border-radius:10px 0 10px 0;
+    border:1px solid var(--ink); background:#fff; color:var(--ink); cursor:pointer; }
+  button.on, button.primary { background:var(--ink); color:#fff; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .status { font-size:12px; color:var(--mute); margin:0 0 18px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+  .card { border:1px solid var(--line); border-radius:14px; padding:12px; }
+  .card h2 { font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--mute); margin:0 0 8px; }
+  audio { width:100%; height:42px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; margin-top:20px; }
+  th,td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+  th { font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--mute); }
+  td.num { font-variant-numeric:tabular-nums; }
+  .pill { display:inline-block; font-size:10px; font-weight:700; letter-spacing:.08em; padding:2px 7px; border-radius:999px; }
+  .pill.clean { background:#eefbf1; color:var(--ok); }
+  .pill.noisy { background:#fdf2f2; color:var(--bad); }
+  .hint { font-size:12px; color:var(--mute); line-height:1.7; margin-top:18px; }
+</style>
+</head>
+<body>
+<header><div class="mark">Kapas<span> noise reference</span></div></header>
+<main>
+  <h1>Same Kapas voice, with noise added</h1>
+  <p class="lede">The bench did well because its input was noisy. This page takes a real Kapas sample, keeps the clean version as reference, mixes in known noise at a chosen SNR, then runs the same GTCRN denoiser on the noisy copy. Three players: clean, noisy, denoised.</p>
+
+  <div class="row" id="samples"></div>
+  <div class="row">
+    <span class="lbl">SNR</span>
+    <button class="snrbtn" data-snr="20">20 dB</button>
+    <button class="snrbtn on" data-snr="10">10 dB</button>
+    <button class="snrbtn" data-snr="5">5 dB</button>
+    <span class="lbl">Noise</span>
+    <button class="ntbtn on" data-nt="pink">Pink</button>
+    <button class="ntbtn" data-nt="white">White</button>
+  </div>
+  <div class="row">
+    <button class="primary" id="run" disabled>Mix and denoise</button>
+    <button id="dlNoisy" disabled>Download noisy WAV</button>
+    <button id="dl" disabled>Download denoised WAV</button>
+  </div>
+  <p class="status" id="status">Loading the denoiser...</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Clean reference <span class="pill clean">clean</span></h2>
+      <audio id="clean" controls preload="none"></audio>
+    </div>
+    <div class="card">
+      <h2>Noisy input <span class="pill noisy" id="snrPill">10 dB</span></h2>
+      <audio id="noisy" controls preload="none"></audio>
+    </div>
+    <div class="card">
+      <h2>Denoised <span class="pill clean">GTCRN</span></h2>
+      <audio id="out" controls preload="none"></audio>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Metric</th><th>Clean</th><th>Noisy</th><th>Denoised</th></tr></thead>
+    <tbody id="metrics">
+      <tr><td>RMS</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>
+      <tr><td>Noise floor (p10)</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>
+      <tr><td>Speech to floor</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>
+      <tr><td>Spectral centroid</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>
+      <tr><td>Residual vs clean</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>
+      <tr><td>Processing time</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>
+    </tbody>
+  </table>
+
+  <p class="hint">
+    Residual vs clean is the RMS of (signal minus the clean reference) in dB below the clean speech: lower is better. The noisy row is what the model is asked to fix, the denoised row is what it delivered. This is the fairest way to judge the model, because the clean voice is known and identical in all three.
+  </p>
+</main>
+
+<script src="voice/gtcrn.js?v=1"></script>
+<script>
+(function () {
+  var SAMPLES = [
+    ['kamarul-01.wav', 'Kamarul 01'],
+    ['kamarul-02.wav', 'Kamarul 02'],
+    ['katijah-01.wav', 'Katijah 01'],
+    ['katijah-02.wav', 'Katijah 02']
+  ]
+  var $ = function (id) { return document.getElementById(id) }
+  var selected = SAMPLES[0][0]
+  var snrDb = 10
+  var noiseType = 'pink'
+  var lastUrl = null
+
+  async function fetchSample(name) {
+    var res = await fetch('samples/' + name)
+    if (res.ok) return res
+    return fetch(name)
+  }
+
+  /* Deterministic noise so every run is comparable. */
+  function rng(seed) {
+    return function () {
+      seed |= 0; seed = (seed + 0x6D2B79F5) | 0
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+    }
+  }
+
+  function makeNoise(n, type) {
+    var rand = rng(12345)
+    var out = new Float32Array(n)
+    if (type === 'white') {
+      for (var i = 0; i < n; i++) out[i] = rand() * 2 - 1
+      return out
+    }
+    // Paul Kellet pink filter
+    var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0
+    for (var j = 0; j < n; j++) {
+      var w = rand() * 2 - 1
+      b0 = 0.99886 * b0 + w * 0.0555179
+      b1 = 0.99332 * b1 + w * 0.0750759
+      b2 = 0.96900 * b2 + w * 0.1538520
+      b3 = 0.86650 * b3 + w * 0.3104856
+      b4 = 0.55000 * b4 + w * 0.5329522
+      b5 = -0.7616 * b5 - w * 0.0168980
+      out[j] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11
+      b6 = w * 0.115926
+    }
+    return out
+  }
+
+  function rmsOf(a) {
+    var s = 0
+    for (var i = 0; i < a.length; i++) s += a[i] * a[i]
+    return Math.sqrt(s / Math.max(1, a.length))
+  }
+
+  function mix(clean, noise, snr) {
+    var target = rmsOf(clean) / Math.pow(10, snr / 20)
+    var g = target / (rmsOf(noise) + 1e-12)
+    var out = new Float32Array(clean.length)
+    for (var i = 0; i < clean.length; i++) {
+      var v = clean[i] + noise[i] * g
+      out[i] = Math.max(-1, Math.min(1, v))
+    }
+    return out
+  }
+
+  /* FFT-based spectrum for centroid. */
+  function fft(re, im) {
+    var n = re.length
+    for (var i = 1, j = 0; i < n; i++) {
+      var bit = n >> 1
+      for (; j & bit; bit >>= 1) j ^= bit
+      j ^= bit
+      if (i < j) { var t = re[i]; re[i] = re[j]; re[j] = t; var u = im[i]; im[i] = im[j]; im[j] = u }
+    }
+    for (var len = 2; len <= n; len <<= 1) {
+      var ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang), h = len >> 1
+      for (var s = 0; s < n; s += len) {
+        var cr = 1, ci = 0
+        for (var k = 0; k < h; k++) {
+          var ar = re[s + k], ai = im[s + k]
+          var br = re[s + k + h] * cr - im[s + k + h] * ci
+          var bi = re[s + k + h] * ci + im[s + k + h] * cr
+          re[s + k] = ar + br; im[s + k] = ai + bi
+          re[s + k + h] = ar - br; im[s + k + h] = ai - bi
+          var nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr
+        }
+      }
+    }
+  }
+
+  function metrics(x, clean, sr) {
+    var frame = 2048, levels = []
+    for (var i = 0; i + frame <= x.length; i += frame) {
+      var s = 0
+      for (var k = i; k < i + frame; k++) s += x[k] * x[k]
+      levels.push(Math.sqrt(s / frame))
+    }
+    levels.sort(function (a, b) { return a - b })
+    var floor = levels.length ? levels[Math.floor(levels.length * 0.1)] : 1e-9
+    var n = 1
+    while (n * 2 <= Math.min(65536, x.length)) n *= 2
+    var re = new Float64Array(n), im = new Float64Array(n)
+    for (var j = 0; j < n; j++) re[j] = x[j] * (0.5 - 0.5 * Math.cos(2 * Math.PI * j / n))
+    fft(re, im)
+    var num = 0, den = 0
+    for (var b = 1; b < n / 2; b++) {
+      var mag = Math.sqrt(re[b] * re[b] + im[b] * im[b])
+      num += mag * (b * sr / n)
+      den += mag
+    }
+    var residual = 0
+    for (var m = 0; m < clean.length; m++) {
+      var d = x[m] - clean[m]
+      residual += d * d
+    }
+    return {
+      rms: rmsOf(x),
+      floor: floor,
+      centroid: den ? Math.round(num / den) : 0,
+      residual: Math.sqrt(residual / Math.max(1, clean.length)),
+    }
+  }
+
+  function db(v) { return v > 0 ? 20 * Math.log10(v) : -Infinity }
+  function fmt(v) { return isFinite(v) ? v.toFixed(1) + ' dB' : '-inf' }
+
+  function wavBlob(pcm, sr) {
+    var b = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(b)
+    function s(off, text) { for (var i = 0; i < text.length; i++) v.setUint8(off + i, text.charCodeAt(i)) }
+    s(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); s(8, 'WAVE'); s(12, 'fmt ')
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true)
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true)
+    v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, pcm.length * 2, true)
+    for (var i = 0; i < pcm.length; i++) {
+      var q = Math.max(-1, Math.min(1, pcm[i]))
+      v.setInt16(44 + i * 2, q < 0 ? q * 0x8000 : q * 0x7fff, true)
+    }
+    return new Blob([b], { type: 'audio/wav' })
+  }
+
+  function setTable(clean, noisy, out, sr, ms) {
+    var c = metrics(clean, clean, sr)
+    var n = metrics(noisy, clean, sr)
+    var o = metrics(out, clean, sr)
+    var rows = [
+      ['RMS', fmt(db(c.rms)), fmt(db(n.rms)), fmt(db(o.rms))],
+      ['Noise floor (p10)', fmt(db(c.floor)), fmt(db(n.floor)), fmt(db(o.floor))],
+      ['Speech to floor', (db(c.rms) - db(c.floor)).toFixed(1) + ' dB', (db(n.rms) - db(n.floor)).toFixed(1) + ' dB', (db(o.rms) - db(o.floor)).toFixed(1) + ' dB'],
+      ['Spectral centroid', c.centroid + ' Hz', n.centroid + ' Hz', o.centroid + ' Hz'],
+      ['Residual vs clean', 'reference', fmt(db(n.residual)), fmt(db(o.residual))],
+      ['Processing time', '-', '-', ms + ' ms']
+    ]
+    $('metrics').innerHTML = rows.map(function (r) {
+      return '<tr><td>' + r[0] + '</td><td class="num">' + r[1] + '</td><td class="num">' + r[2] + '</td><td class="num">' + r[3] + '</td></tr>'
+    }).join('')
+  }
+
+  function pickGroup(sel, btn) {
+    var all = document.querySelectorAll(sel)
+    for (var i = 0; i < all.length; i++) all[i].classList.remove('on')
+    btn.classList.add('on')
+  }
+
+  SAMPLES.forEach(function (s, i) {
+    var b = document.createElement('button')
+    b.textContent = s[1]
+    if (i === 0) b.classList.add('on')
+    b.onclick = function () { selected = s[0]; pickGroup('#samples button', b) }
+    $('samples').appendChild(b)
+  })
+  for (var i = 0; i < document.querySelectorAll('.snrbtn').length; i++) {
+    var sb = document.querySelectorAll('.snrbtn')[i]
+    sb.onclick = function () { snrDb = Number(this.dataset.snr); pickGroup('.snrbtn', this) }
+  }
+  for (var j = 0; j < document.querySelectorAll('.ntbtn').length; j++) {
+    var nb = document.querySelectorAll('.ntbtn')[j]
+    nb.onclick = function () { noiseType = this.dataset.nt; pickGroup('.ntbtn', this) }
+  }
+
+  $('run').onclick = async function () {
+    $('run').disabled = true
+    $('status').textContent = 'Decoding ' + selected + '...'
+    try {
+      var res = await fetchSample(selected)
+      if (!res.ok) throw new Error('sample not found: ' + selected)
+      var ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 22050 })
+      var audio = await ctx.decodeAudioData(await res.arrayBuffer())
+      var sr = audio.sampleRate
+      var clean = new Float32Array(audio.getChannelData(0).length)
+      clean.set(audio.getChannelData(0))
+
+      $('status').textContent = 'Mixing ' + noiseType + ' noise at ' + snrDb + ' dB SNR...'
+      var noisy = mix(clean, makeNoise(clean.length, noiseType), snrDb)
+      $('snrPill').textContent = snrDb + ' dB'
+
+      $('status').textContent = 'Denoising the noisy copy...'
+      var t0 = performance.now()
+      var out = await window.KapasDenoise.process(noisy, sr)
+      var ms = Math.round(performance.now() - t0)
+
+      $('clean').src = URL.createObjectURL(wavBlob(clean, sr))
+      $('noisy').src = URL.createObjectURL(wavBlob(noisy, sr))
+      var noisyUrl = URL.createObjectURL(wavBlob(noisy, sr))
+      $('dlNoisy').disabled = false
+      $('dlNoisy').onclick = function () {
+        var a = document.createElement('a')
+        a.href = noisyUrl
+        a.download = 'noisy-' + selected
+        a.click()
+      }
+      var blob = wavBlob(out, sr)
+      $('out').src = URL.createObjectURL(blob)
+      if (lastUrl) URL.revokeObjectURL(lastUrl)
+      lastUrl = URL.createObjectURL(blob)
+      $('dl').disabled = false
+      $('dl').onclick = function () {
+        var a = document.createElement('a')
+        a.href = lastUrl
+        a.download = 'denoised-' + selected
+        a.click()
+      }
+
+      setTable(clean, noisy, out, sr, ms)
+      $('status').textContent = 'Done. ' + ms + ' ms for ' + (clean.length / sr).toFixed(2) + ' s.'
+      console.info('[noise-ab]', selected, sr + ' Hz', 'SNR', snrDb, noiseType, ms + ' ms',
+        'clean rms', rmsOf(clean).toFixed(4), 'noisy', rmsOf(noisy).toFixed(4), 'out', rmsOf(out).toFixed(4))
+      ctx.close()
+    } catch (err) {
+      $('status').textContent = 'Failed: ' + (err && err.message ? err.message : err)
+      console.error('[noise-ab] failed', err)
+    } finally {
+      $('run').disabled = false
+    }
+  }
+
+  console.info('[noise-ab] page loaded, denoiser loading')
+  window.KapasDenoise.init().then(function () {
+    console.info('[noise-ab] denoiser ready')
+    $('status').textContent = 'Denoiser ready. Pick SNR and noise, then Mix and denoise.'
+    $('run').disabled = false
+  }).catch(function (err) {
+    $('status').textContent = 'Denoiser failed: ' + (err && err.message ? err.message : err)
+  })
+})()
+</script>
+</body>
+</html>
