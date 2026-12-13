@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>LOCAL ONLY - Kapas options under 100 MB</title>
+<style>
+  :root { --ink:#111; --mute:#6b6b6b; --line:#e5e5e5; --ok:#15803d; --bad:#b91c1c; }
+  body { margin:0; background:#fff; color:var(--ink); font:15px/1.55 Inter,-apple-system,"Segoe UI",Arial,sans-serif; }
+  header { padding:18px clamp(16px,5vw,48px); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; }
+  .badge { font-size:10px; font-weight:700; letter-spacing:.14em; padding:3px 8px; border:1px solid var(--bad); color:var(--bad); border-radius:999px; }
+  main { max-width:980px; margin:0 auto; padding:22px clamp(16px,5vw,48px) 60px; }
+  h1 { font-size:30px; letter-spacing:-.045em; margin:0 0 8px; }
+  .lede { color:var(--mute); max-width:760px; margin:0 0 20px; }
+  h2 { font-size:18px; letter-spacing:-.02em; margin:34px 0 6px; }
+  .clip { border-top:1px solid var(--line); padding:12px 0; }
+  .clip h3 { font-size:14px; margin:0 0 6px; display:flex; align-items:center; gap:8px; }
+  .tag { font-size:10px; font-weight:700; letter-spacing:.06em; padding:2px 7px; border-radius:999px; }
+  .tag.raw { background:#f4f4f4; color:#666; }
+  .tag.best { background:#eefbf1; color:var(--ok); border:1px solid #cfe8d5; }
+  .tag.same { background:#fff7ed; color:#b45309; border:1px solid #fed7aa; }
+  audio { width:100%; height:40px; }
+  .meta { font-size:11px; color:var(--mute); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; margin:4px 0 0; }
+  table { width:100%; border-collapse:collapse; font-size:12px; margin-top:18px; }
+  th,td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); }
+  th { font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--mute); }
+  td.num { font-variant-numeric:tabular-nums; }
+  .hint { font-size:12px; color:var(--mute); line-height:1.7; margin-top:18px; }
+</style>
+</head>
+<body>
+<header><span class="badge">LOCAL ONLY</span><b>Kapas options under 100 MB</b></header>
+<main>
+  <h1>What actually cleans Kapas, model by model</h1>
+  <p class="lede">Two real Kapas TTS samples run through every model under 100 MB from our bench. Raw is the before. The table under each sample is measured on the same file, so you can judge by ear and by number.</p>
+
+  <div id="sections"></div>
+
+  <p class="hint">
+    Reading the numbers: DPDFNet2 (10 MB) takes the noise floor from about -65 dB to about -104 dB while keeping RMS and centroid, which is the only dramatic change here. GTCRN (0.5 MB) is quieter and slightly darker. ModVC (26 MB) and Resemble (40 MB) barely move the floor, and Resemble adds brightness, not clarity. The 7.5 kHz low-pass changes almost nothing because there is almost no energy above 6 kHz to remove.
+  </p>
+</main>
+
+<script>
+(function () {
+  var SAMPLES = [
+    { dir: 'kamarul-01', title: 'Kamarul 01' },
+    { dir: 'katijah-01', title: 'Katijah 01' }
+  ]
+  var VARIANTS = [
+    { file: 'raw.wav', label: 'Raw (before)', tag: 'raw' },
+    { file: 'gtcrn-0.5mb.wav', label: 'GTCRN 0.5 MB' },
+    { file: 'dpdfnet2-10mb.wav', label: 'DPDFNet2 10 MB', tag: 'best' },
+    { file: 'modvc-26mb.wav', label: 'ModVC 26 MB' },
+    { file: 'resemble-40mb.wav', label: 'Resemble 40 MB' },
+    { file: 'lowpass-7.5k.wav', label: 'Low-pass 7.5 kHz' }
+  ]
+
+  function rms(a) {
+    var s = 0
+    for (var i = 0; i < a.length; i++) s += a[i] * a[i]
+    return Math.sqrt(s / Math.max(1, a.length))
+  }
+  function floorOf(a) {
+    var f = 2048, lv = []
+    for (var i = 0; i + f <= a.length; i += f) {
+      var s = 0
+      for (var k = i; k < i + f; k++) s += a[k] * a[k]
+      lv.push(Math.sqrt(s / f))
+    }
+    lv.sort(function (x, y) { return x - y })
+    return lv.length ? lv[Math.floor(lv.length * 0.1)] : 1e-9
+  }
+  function fft(re, im) {
+    var n = re.length
+    for (var i = 1, j = 0; i < n; i++) {
+      var bit = n >> 1
+      for (; j & bit; bit >>= 1) j ^= bit
+      j ^= bit
+      if (i < j) { var t = re[i]; re[i] = re[j]; re[j] = t; var u = im[i]; im[i] = im[j]; im[j] = u }
+    }
+    for (var len = 2; len <= n; len <<= 1) {
+      var ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang), h = len >> 1
+      for (var s = 0; s < n; s += len) {
+        var cr = 1, ci = 0
+        for (var k = 0; k < h; k++) {
+          var ar = re[s + k], ai = im[s + k]
+          var br = re[s + k + h] * cr - im[s + k + h] * ci
+          var bi = re[s + k + h] * ci + im[s + k + h] * cr
+          re[s + k] = ar + br; im[s + k] = ai + bi
+          re[s + k + h] = ar - br; im[s + k + h] = ai - bi
+          var nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr
+        }
+      }
+    }
+  }
+  function spectrum(x, sr) {
+    var n = 1
+    while (n * 2 <= Math.min(65536, x.length)) n *= 2
+    var re = new Float64Array(n), im = new Float64Array(n)
+    for (var i = 0; i < n; i++) re[i] = x[i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n))
+    fft(re, im)
+    var num = 0, den = 0, hi = 0, tot = 0
+    for (var b = 1; b < n / 2; b++) {
+      var f = b * sr / n
+      var m = Math.sqrt(re[b] * re[b] + im[b] * im[b])
+      num += m * f; den += m; tot += m * m
+      if (f > 6000) hi += m * m
+    }
+    return { centroid: den ? Math.round(num / den) : 0, high: tot ? hi / tot * 100 : 0 }
+  }
+  function residual(a, ref) {
+    var n = Math.min(a.length, ref.length), s = 0
+    for (var i = 0; i < n; i++) { var d = a[i] - ref[i]; s += d * d }
+    return Math.sqrt(s / n)
+  }
+  function db(v) { return v > 0 ? 20 * Math.log10(v) : -Infinity }
+  function fdb(v) { return isFinite(v) ? v.toFixed(1) + ' dB' : '-inf' }
+
+  async function decode(buf) {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 22050 })
+    var a = await ctx.decodeAudioData(buf)
+    var pcm = new Float32Array(a.getChannelData(0))
+    await ctx.close()
+    return { pcm: pcm, sr: a.sampleRate }
+  }
+
+  async function build() {
+    var root = document.getElementById('sections')
+    for (var s of SAMPLES) {
+      var h2 = document.createElement('h2')
+      h2.textContent = s.title
+      root.appendChild(h2)
+
+      var table = document.createElement('table')
+      table.innerHTML = '<thead><tr><th>Version</th><th>RMS</th><th>Floor</th><th>Speech to floor</th><th>Centroid</th><th>&gt;6 kHz</th><th>Residual vs raw</th></tr></thead><tbody></tbody>'
+      var tbody = table.querySelector('tbody')
+
+      var raw = null
+      for (var v of VARIANTS) {
+        var res = await fetch('tests/options/' + s.dir + '/' + v.file)
+        if (!res.ok) continue
+        var dec = await decode(await res.arrayBuffer())
+        if (!raw) raw = dec.pcm
+        var clip = document.createElement('div')
+        clip.className = 'clip'
+        var tag = v.tag === 'raw' ? '<span class="tag raw">raw</span>'
+          : v.tag === 'best' ? '<span class="tag best">biggest change</span>' : ''
+        clip.innerHTML = '<h3>' + v.label + ' ' + tag + '</h3>'
+        var au = document.createElement('audio')
+        au.controls = true
+        au.preload = 'none'
+        au.src = URL.createObjectURL(new Blob([await (await fetch('tests/options/' + s.dir + '/' + v.file)).arrayBuffer()], { type: 'audio/wav' }))
+        clip.appendChild(au)
+        root.appendChild(clip)
+
+        var sp = spectrum(dec.pcm, dec.sr)
+        var r = rms(dec.pcm), fl = floorOf(dec.pcm)
+        var tr = document.createElement('tr')
+        tr.innerHTML = '<td>' + v.label + '</td>'
+          + '<td class="num">' + fdb(db(r)) + '</td>'
+          + '<td class="num">' + fdb(db(fl)) + '</td>'
+          + '<td class="num">' + fdb(db(r) - db(fl)) + '</td>'
+          + '<td class="num">' + sp.centroid + ' Hz</td>'
+          + '<td class="num">' + sp.high.toFixed(2) + '%</td>'
+          + '<td class="num">' + (v.file === 'raw.wav' ? 'reference' : fdb(db(residual(dec.pcm, raw)))) + '</td>'
+        tbody.appendChild(tr)
+      }
+      root.appendChild(table)
+    }
+  }
+
+  build().catch(function (e) {
+    var p = document.createElement('p')
+    p.textContent = 'Failed: ' + (e && e.message ? e.message : e)
+    document.getElementById('sections').appendChild(p)
+    console.error(e)
+  })
+})()
+</script>
+</body>
+</html>
