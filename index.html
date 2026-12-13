@@ -667,19 +667,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">KAPAS 0.1</span>
                 </span>
 
-                <button id="denoise-btn" type="button" aria-label="Denoise the finished take" class="inline-flex items-center justify-center gap-xs rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline px-md py-xs tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:bg-terracotta-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
-                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_fix_high</span>
-                  <span id="denoise-label" class="font-mono text-mono-sm">Denoise</span>
-                </button>
-
                 <button id="wav-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-xs rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline px-md py-xs tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:bg-terracotta-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
                   <span id="wav-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
                   <span id="wav-mascot-icon" class="mascot-sprite w-4 h-4 hidden" aria-hidden="true"></span>
                   <span id="wav-label" class="font-mono text-mono-sm" data-design-text-token="mono-sm">.WAV</span>
                 </button>
               </div>
-
-          <audio id="kapas-audio" class="hidden w-full mt-sm" controls preload="metadata" aria-label="Generated speech"></audio>
 
           <details id="perf-stats" class="perf-stats" aria-label="Performance stats">
             <summary>Perf stats</summary>
@@ -1147,7 +1140,7 @@ setInterval(() => console.table({
 
       // Gapless streaming: raw PCM -> WebAudio scheduled buffer queue (not per-chunk <audio>).
       var lastPcmParts = [];
-      var DENOISE_ON = new URLSearchParams(location.search).get('denoise') === '1'; // opt-in: stream raw by default
+      var DENOISE_ON = new URLSearchParams(location.search).get('denoise') === '1'; // opt-in only
       var kapasWorker = null;
       var kapasWorkerReady = null;
       var activeSources = [];
@@ -1705,6 +1698,7 @@ setInterval(() => console.table({
         return new Blob([b], { type: 'audio/wav' });
       }
       var voiceRate = 1.0, wavUrl = null;
+      window.__kapasGetTake = function () { return lastPcm; };
       async function doSpeak(text) {
         if (!text || !text.trim()) { if (engineStatus) engineStatus.textContent = 'Taip teks Melayu dulu'; return; }
         showSpeechLoading('Menjana suara…', 'kapas-worker · snt_g2p + snt_voice WASM · GTCRN denoise (0.5 MB)');
@@ -1805,15 +1799,6 @@ setInterval(() => console.table({
                 if (rtfBadge) { var sp = rtfBadge.querySelector('span'); if (sp) sp.textContent = 'RTF: ' + (dur ? (wall / dur).toFixed(2) : '0.00') + 'x'; }
                 var combinedPcm = rebuildLastPcm(sr);
                 lastPcm = combinedPcm;
-                var fallback = document.getElementById('kapas-audio');
-                if (fallback) {
-                  if (window.__kapasAudioUrl) URL.revokeObjectURL(window.__kapasAudioUrl);
-                  window.__kapasAudioUrl = URL.createObjectURL(wavBlob(combinedPcm, sr));
-                  fallback.src = window.__kapasAudioUrl;
-                  fallback.classList.remove('hidden');
-                  fallback.load();
-                  console.info('[kapas] native player ready:', (combinedPcm.length / sr).toFixed(2) + ' s', sr + ' Hz');
-                }
                 updatePerfStats();
                 if (engineStatus) engineStatus.textContent = 'Sedia - ' + streamIds + ' fonem · ' + dur.toFixed(1) + 's · ' + streamMode + ' · gapless · WAV ready';
                 resolve();
@@ -1855,47 +1840,6 @@ setInterval(() => console.table({
       var wavBtn = document.getElementById('wav-btn');
       var wavIcon = document.getElementById('wav-icon');
       var wavLabel = document.getElementById('wav-label');
-      var denoiseBtn = document.getElementById('denoise-btn');
-      var denoiseLabel = document.getElementById('denoise-label');
-      if (denoiseBtn) {
-        denoiseBtn.addEventListener('click', async function () {
-          if (!lastPcm) { if (denoiseLabel) denoiseLabel.textContent = 'Jana dulu'; return; }
-          if (!window.KapasDenoise) { if (denoiseLabel) denoiseLabel.textContent = 'No model'; return; }
-          var sr = streamSampleRate || 22050;
-          var before = lastPcm;
-          denoiseBtn.disabled = true;
-          if (denoiseLabel) denoiseLabel.textContent = 'Denoising...';
-          if (engineStatus) engineStatus.textContent = 'Denoising the finished take...';
-          try {
-            await window.KapasDenoise.init();
-            var t0 = performance.now();
-            var clean = await window.KapasDenoise.process(before, sr);
-            var ms = Math.round(performance.now() - t0);
-            lastPcm = clean;
-            if (window.__kapasAudioUrl) URL.revokeObjectURL(window.__kapasAudioUrl);
-            window.__kapasAudioUrl = URL.createObjectURL(wavBlob(clean, sr));
-            var player = document.getElementById('kapas-audio');
-            if (player) {
-              player.src = window.__kapasAudioUrl;
-              player.classList.remove('hidden');
-              player.load();
-            }
-            if (denoiseLabel) denoiseLabel.textContent = 'Denoised (' + ms + ' ms)';
-            if (engineStatus) engineStatus.textContent = 'Denoised take ready - play or download .WAV';
-            var inRms = 0, outRms = 0;
-            for (var i = 0; i < before.length; i++) inRms += before[i] * before[i];
-            for (var j = 0; j < clean.length; j++) outRms += clean[j] * clean[j];
-            console.info('[kapas] denoise take', ms + ' ms', sr + ' Hz',
-              'rms ' + Math.sqrt(inRms / before.length).toFixed(4) + ' -> ' + Math.sqrt(outRms / clean.length).toFixed(4));
-          } catch (err) {
-            if (denoiseLabel) denoiseLabel.textContent = 'Failed';
-            console.warn('[kapas] denoise take failed:', err && err.message ? err.message : err);
-          } finally {
-            denoiseBtn.disabled = false;
-          }
-        });
-      }
-
       if (wavBtn && wavLabel) {
         wavBtn.addEventListener('click', function () {
           if (!lastPcm) { wavLabel.textContent = 'Jana dulu'; return; }
