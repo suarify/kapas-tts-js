@@ -674,6 +674,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </button>
               </div>
 
+          <audio id="kapas-audio" class="hidden w-full mt-sm" controls preload="metadata" aria-label="Generated speech"></audio>
+
           <details id="perf-stats" class="perf-stats" aria-label="Performance stats">
             <summary>Perf stats</summary>
             <dl id="perf-stats-list">
@@ -1174,6 +1176,13 @@ setInterval(() => console.table({
 
       function ensureAudioCtx() {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().then(function () {
+            console.info('[kapas] audio context resumed, state', audioCtx.state);
+          }).catch(function (err) {
+            console.warn('[kapas] audio context resume failed:', err && err.message ? err.message : err);
+          });
+        }
         return audioCtx;
       }
 
@@ -1791,6 +1800,15 @@ setInterval(() => console.table({
                 if (rtfBadge) { var sp = rtfBadge.querySelector('span'); if (sp) sp.textContent = 'RTF: ' + (dur ? (wall / dur).toFixed(2) : '0.00') + 'x'; }
                 var combinedPcm = rebuildLastPcm(sr);
                 lastPcm = combinedPcm;
+                var fallback = document.getElementById('kapas-audio');
+                if (fallback) {
+                  if (window.__kapasAudioUrl) URL.revokeObjectURL(window.__kapasAudioUrl);
+                  window.__kapasAudioUrl = URL.createObjectURL(wavBlob(combinedPcm, sr));
+                  fallback.src = window.__kapasAudioUrl;
+                  fallback.classList.remove('hidden');
+                  fallback.load();
+                  console.info('[kapas] native player ready:', (combinedPcm.length / sr).toFixed(2) + ' s', sr + ' Hz');
+                }
                 updatePerfStats();
                 if (engineStatus) engineStatus.textContent = 'Sedia - ' + streamIds + ' fonem · ' + dur.toFixed(1) + 's · ' + streamMode + ' · gapless · WAV ready';
                 resolve();
