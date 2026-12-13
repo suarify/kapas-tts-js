@@ -1,4 +1,4 @@
-// @suarify/kapas-tts — browser TTS for Bahasa Melayu.
+// @suarify/kapas-tts - browser TTS for Bahasa Melayu.
 // One trained 513k-param model + a palette of voice styles created at
 // synthesis time (pitch, brightness, bass and bandwidth shaping).
 //

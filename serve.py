@@ -47,8 +47,8 @@ def free_port(start: int = 8160) -> int:
 
 def main() -> None:
     port = free_port()
-    noise = f"http://127.0.0.1:{port}/noise-test.html"
-    ab = f"http://127.0.0.1:{port}/denoise-test.html"
+    noise = f"http://127.0.0.1:{port}/localonly-noise.html"
+    ab = f"http://127.0.0.1:{port}/localonly-denoise.html"
     tts = f"http://127.0.0.1:{port}/index.html"
     print()
     print("Kapas local server")
