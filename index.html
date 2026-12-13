@@ -1743,14 +1743,24 @@ setInterval(() => console.table({
               sr = msg.sr || sr;
 
               // GTCRN cleans the streamed chunk before it reaches the speakers.
+              var chunkMs = 0;
+              var rawSamples = pcm.length;
               if (DENOISE_ON && window.KapasDenoise && window.KapasDenoise.isReady && window.KapasDenoise.isReady()) {
                 try {
+                  var d0 = performance.now();
                   var clean = await window.KapasDenoise.process(pcm, sr);
+                  chunkMs = Math.round(performance.now() - d0);
                   if (clean && clean.length === pcm.length) pcm = clean;
                 } catch (denoiseErr) {
                   console.warn('GTCRN denoise skipped:', denoiseErr && denoiseErr.message ? denoiseErr.message : denoiseErr);
                 }
+              } else if (DENOISE_ON) {
+                console.info('[kapas] denoise not ready yet, this chunk plays raw');
+              } else {
+                console.info('[kapas] denoise off (?denoise=0)');
               }
+              console.info('[kapas] chunk', streamChunksDone + 1, '/', streamChunksTotal,
+                rawSamples + ' samples @ ' + sr + ' Hz', 'denoise ' + chunkMs + ' ms');
 
               lastPcmParts.push(pcm);
               streamSamples += pcm.length;
@@ -1776,7 +1786,8 @@ setInterval(() => console.table({
                 window.__kapasStats.streamUnderruns = streamUnderruns;
                 window.__kapasStats.bufferedAheadSeconds = scheduledAheadSeconds();
                 window.__kapasStats.totalSamples = streamSamples;
-                window.__kapasStats.denoised = !!(window.KapasDenoise && window.KapasDenoise.isReady && window.KapasDenoise.isReady());
+                window.__kapasStats.denoised = !!(DENOISE_ON && window.KapasDenoise && window.KapasDenoise.isReady && window.KapasDenoise.isReady())
+                console.info('[kapas] done', { chunks: streamChunksDone, samples: streamSamples, sr: sr, denoised: window.__kapasStats.denoised, rtf: window.__kapasStats.rtf });
                 if (rtfBadge) { var sp = rtfBadge.querySelector('span'); if (sp) sp.textContent = 'RTF: ' + (dur ? (wall / dur).toFixed(2) : '0.00') + 'x'; }
                 var combinedPcm = rebuildLastPcm(sr);
                 lastPcm = combinedPcm;

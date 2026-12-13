@@ -177,16 +177,37 @@
     return y
   }
 
+  function rmsOf(a) {
+    var s = 0
+    for (var i = 0; i < a.length; i++) s += a[i] * a[i]
+    return Math.sqrt(s / Math.max(1, a.length))
+  }
+
   async function process(pcm, sr) {
-    if (!session || !pcm || !pcm.length) return pcm
+    if (!session || !pcm || !pcm.length) {
+      console.info('[denoise] skipped, model not ready', pcm ? pcm.length : 0)
+      return pcm
+    }
     var sourceRate = sr || 22050
+    var t0 = performance.now()
     var x16 = sourceRate === 16000 ? pcm : resample(pcm, sourceRate, 16000)
     var y16 = await denoise16(x16)
     var out = sourceRate === 16000 ? y16 : resample(y16, 16000, sourceRate)
-    if (out.length === pcm.length) return out
-    var fixed = new Float32Array(pcm.length)
-    fixed.set(out.subarray(0, Math.min(out.length, pcm.length)))
-    return fixed
+    if (out.length !== pcm.length) {
+      var fixed = new Float32Array(pcm.length)
+      fixed.set(out.subarray(0, Math.min(out.length, pcm.length)))
+      out = fixed
+    }
+    var ms = Math.round(performance.now() - t0)
+    var rin = rmsOf(pcm)
+    var rout = rmsOf(out)
+    console.info('[denoise]', sourceRate + ' Hz', pcm.length + ' samples', ms + ' ms',
+      'rms ' + rin.toFixed(4) + ' -> ' + rout.toFixed(4),
+      'ratio ' + (rout / (rin + 1e-12)).toFixed(2),
+      'level ' + (20 * Math.log10((rout + 1e-12) / (rin + 1e-12))).toFixed(1) + ' dB')
+    window.__denoiseLog = window.__denoiseLog || []
+    window.__denoiseLog.push({ sr: sourceRate, samples: pcm.length, ms: ms, rmsIn: rin, rmsOut: rout })
+    return out
   }
 
   window.KapasDenoise = { init: init, process: process, isReady: isReady }

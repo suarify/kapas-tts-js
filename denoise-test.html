@@ -231,7 +231,7 @@
       var res = await fetchSample(selected)
       if (!res.ok) throw new Error('sample not found: ' + selected)
       var buf = await res.arrayBuffer()
-      var ctx = new (window.AudioContext || window.webkitAudioContext)()
+      var ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 22050 })
       var audio = await ctx.decodeAudioData(buf)
       var sr = audio.sampleRate
       var mono = audio.getChannelData(0)
@@ -257,6 +257,9 @@
       }
       setMetrics(input, clean, sr, ms)
       $('status').textContent = 'Done. ' + ms + ' ms for ' + (input.length / sr).toFixed(2) + ' s (' + (input.length / sr / (ms / 1000)).toFixed(1) + 'x realtime).'
+      console.info('[denoise-ab]', selected, sr + ' Hz', input.length + ' samples', ms + ' ms',
+        'rms ' + stats(input, sr).rms.toFixed(4) + ' -> ' + stats(clean, sr).rms.toFixed(4),
+        'floor ' + stats(input, sr).floor.toFixed(4) + ' -> ' + stats(clean, sr).floor.toFixed(4))
       ctx.close()
     } catch (err) {
       $('status').textContent = 'Failed: ' + (err && err.message ? err.message : err)
@@ -265,7 +268,9 @@
     }
   }
 
+  console.info('[denoise-ab] page loaded, samples at samples/ or root, denoiser loading')
   window.KapasDenoise.init().then(function () {
+    console.info('[denoise-ab] denoiser ready')
     $('status').textContent = 'Denoiser ready. Pick a sample and press Run comparison.'
     $('run').disabled = false
   }).catch(function (err) {
