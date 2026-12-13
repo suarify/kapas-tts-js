@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapas denoiser A/B - before and after</title>
+<style>
+  :root { --ink:#111; --mute:#6b6b6b; --line:#e5e5e5; --ok:#15803d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font:15px/1.55 "Inter",-apple-system,"Segoe UI",Arial,sans-serif; }
+  header { padding:22px clamp(16px,5vw,56px); border-bottom:1px solid var(--line); }
+  .mark { font-weight:700; letter-spacing:-.04em; font-size:22px; }
+  .mark span { font-weight:400; color:var(--mute); }
+  main { max-width:900px; margin:0 auto; padding:clamp(22px,5vw,48px) clamp(16px,5vw,56px) 60px; }
+  h1 { font-size:clamp(26px,4.5vw,40px); letter-spacing:-.05em; line-height:1.05; margin:0 0 10px; }
+  .lede { color:var(--mute); max-width:680px; margin:0 0 24px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 20px; }
+  button { font:inherit; font-size:13px; font-weight:600; padding:9px 14px; border-radius:10px 0 10px 0;
+    border:1px solid var(--ink); background:#fff; color:var(--ink); cursor:pointer; }
+  button.primary { background:var(--ink); color:#fff; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .status { font-size:12px; color:var(--mute); margin:0 0 18px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:680px) { .grid { grid-template-columns:1fr; } }
+  .card { border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .card h2 { font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--mute); margin:0 0 10px; }
+  audio { width:100%; height:42px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:18px; }
+  th,td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+  th { font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--mute); }
+  td.num { font-variant-numeric:tabular-nums; }
+  .hint { font-size:12px; color:var(--mute); line-height:1.7; margin-top:20px; }
+  .pill { display:inline-block; font-size:10px; font-weight:700; letter-spacing:.08em; padding:2px 7px; border-radius:999px; }
+  .pill.raw { background:#f4f4f4; color:#666; }
+  .pill.clean { background:#eefbf1; color:var(--ok); }
+</style>
+</head>
+<body>
+<header><div class="mark">Kapas<span> Denoise A/B</span></div></header>
+<main>
+  <h1>Hear the denoiser, with and without</h1>
+  <p class="lede">One voice sample, played raw and played through the same GTCRN denoiser the TTS page uses. Both clips come from the identical input, so the only difference is the 0.5 MB model.</p>
+
+  <div class="row" id="samples"></div>
+  <div class="row">
+    <button class="primary" id="run" disabled>Run comparison</button>
+    <button id="download" disabled>Download denoised WAV</button>
+  </div>
+  <p class="status" id="status">Loading the denoiser...</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Before <span class="pill raw">raw</span></h2>
+      <audio id="before" controls preload="none"></audio>
+    </div>
+    <div class="card">
+      <h2>After <span class="pill clean">GTCRN</span></h2>
+      <audio id="after" controls preload="none"></audio>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Metric</th><th>Before</th><th>After</th><th>Change</th></tr></thead>
+    <tbody id="metrics">
+      <tr><td>Duration</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>
+      <tr><td>RMS</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>
+      <tr><td>Noise floor (p10 frame RMS)</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>
+      <tr><td>Spectral centroid</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>
+      <tr><td>Energy above 6 kHz</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>
+      <tr><td>Processing time</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>
+    </tbody>
+  </table>
+
+  <p class="hint">
+    On the TTS page itself, the same A/B is one URL apart. Default has the denoiser on; add <code>?denoise=0</code> to the page address to hear it off.
+    Every sample here is a real Kapas voice file, decoded in the browser, so this measures the denoiser only, not the TTS.
+  </p>
+</main>
+
+<script src="voice/gtcrn.js?v=1"></script>
+<script>
+(function () {
+  var SAMPLES = [
+    ['samples/kamarul-01.wav', 'Kamarul 01'],
+    ['samples/kamarul-02.wav', 'Kamarul 02'],
+    ['samples/katijah-01.wav', 'Katijah 01'],
+    ['samples/katijah-02.wav', 'Katijah 02']
+  ]
+  var $ = function (id) { return document.getElementById(id) }
+  var selected = SAMPLES[0][0]
+  var lastUrl = null
+
+  function wavBlob(pcm, sr) {
+    var b = new ArrayBuffer(44 + pcm.length * 2)
+    var v = new DataView(b)
+    function s(off, text) { for (var i = 0; i < text.length; i++) v.setUint8(off + i, text.charCodeAt(i)) }
+    s(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); s(8, 'WAVE'); s(12, 'fmt ')
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true)
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true)
+    v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, pcm.length * 2, true)
+    for (var i = 0; i < pcm.length; i++) {
+      var q = Math.max(-1, Math.min(1, pcm[i]))
+      v.setInt16(44 + i * 2, q < 0 ? q * 0x8000 : q * 0x7fff, true)
+    }
+    return new Blob([b], { type: 'audio/wav' })
+  }
+
+  function stats(x, sr) {
+    var rms = 0
+    for (var i = 0; i < x.length; i++) rms += x[i] * x[i]
+    rms = Math.sqrt(rms / Math.max(1, x.length))
+    var frame = 2048, levels = []
+    for (var j = 0; j + frame <= x.length; j += frame) {
+      var s = 0
+      for (var k = j; k < j + frame; k++) s += x[k] * x[k]
+      levels.push(Math.sqrt(s / frame))
+    }
+    levels.sort(function (a, b) { return a - b })
+    var floor = levels.length ? levels[Math.floor(levels.length * 0.1)] : 0
+    var spec = document.createElement('canvas')
+    void spec
+    return { rms: rms, floor: floor, centroid: centroid(x, sr), high: highBand(x, sr) }
+  }
+
+  // Small FFT-based centroid, same idea as the bench page.
+  function fft(re, im) {
+    var n = re.length
+    for (var i = 1, j = 0; i < n; i++) {
+      var bit = n >> 1
+      for (; j & bit; bit >>= 1) j ^= bit
+      j ^= bit
+      if (i < j) { var t = re[i]; re[i] = re[j]; re[j] = t; var u = im[i]; im[i] = im[j]; im[j] = u }
+    }
+    for (var len = 2; len <= n; len <<= 1) {
+      var ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang), h = len >> 1
+      for (var s = 0; s < n; s += len) {
+        var cr = 1, ci = 0
+        for (var k = 0; k < h; k++) {
+          var ar = re[s + k], ai = im[s + k]
+          var br = re[s + k + h] * cr - im[s + k + h] * ci
+          var bi = re[s + k + h] * ci + im[s + k + h] * cr
+          re[s + k] = ar + br; im[s + k] = ai + bi
+          re[s + k + h] = ar - br; im[s + k + h] = ai - bi
+          var nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr
+        }
+      }
+    }
+  }
+
+  function spectrum(x) {
+    var n = 1
+    while (n * 2 <= Math.min(65536, x.length)) n *= 2
+    var re = new Float64Array(n), im = new Float64Array(n)
+    for (var i = 0; i < n; i++) {
+      var w = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / n)
+      re[i] = x[i] * w
+    }
+    fft(re, im)
+    var mag = new Float64Array(n / 2)
+    var total = 0
+    for (var k = 0; k < n / 2; k++) {
+      mag[k] = Math.sqrt(re[k] * re[k] + im[k] * im[k])
+      total += mag[k] * mag[k]
+    }
+    return { mag: mag, total: total, n: n }
+  }
+
+  function centroid(x, sr) {
+    var sp = spectrum(x), num = 0, den = 0
+    for (var k = 0; k < sp.mag.length; k++) {
+      var f = k * sr / sp.n
+      num += sp.mag[k] * f
+      den += sp.mag[k]
+    }
+    return den ? Math.round(num / den) : 0
+  }
+
+  function highBand(x, sr) {
+    var sp = spectrum(x), hi = 0
+    for (var k = 0; k < sp.mag.length; k++) {
+      if (k * sr / sp.n > 6000) hi += sp.mag[k] * sp.mag[k]
+    }
+    return sp.total ? (hi / sp.total) * 100 : 0
+  }
+
+  function fmtDb(v) { return v > 0 ? (20 * Math.log10(v)).toFixed(1) + ' dB' : '-inf' }
+
+  function setMetrics(before, after, sr, ms) {
+    var b = stats(before, sr), a = stats(after, sr)
+    var rows = [
+      ['Duration', (before.length / sr).toFixed(2) + ' s', (after.length / sr).toFixed(2) + ' s', 'same length'],
+      ['RMS', fmtDb(b.rms), fmtDb(a.rms), (20 * Math.log10((a.rms + 1e-9) / (b.rms + 1e-9))).toFixed(1) + ' dB'],
+      ['Noise floor (p10 frame RMS)', fmtDb(b.floor), fmtDb(a.floor), (20 * Math.log10((a.floor + 1e-9) / (b.floor + 1e-9))).toFixed(1) + ' dB'],
+      ['Spectral centroid', b.centroid + ' Hz', a.centroid + ' Hz', (a.centroid - b.centroid) + ' Hz'],
+      ['Energy above 6 kHz', b.high.toFixed(3) + '%', a.high.toFixed(3) + '%', (a.high - b.high).toFixed(3) + '%'],
+      ['Processing time', '-', ms + ' ms', (before.length / sr / (ms / 1000)).toFixed(1) + 'x realtime']
+    ]
+    $('metrics').innerHTML = rows.map(function (r) {
+      return '<tr><td>' + r[0] + '</td><td class="num">' + r[1] + '</td><td class="num">' + r[2] + '</td><td class="num">' + r[3] + '</td></tr>'
+    }).join('')
+  }
+
+  function selectSample(file, btn) {
+    selected = file
+    for (var i = 0; i < document.querySelectorAll('#samples button').length; i++) {
+      document.querySelectorAll('#samples button')[i].classList.remove('primary')
+    }
+    btn.classList.add('primary')
+  }
+
+  SAMPLES.forEach(function (s, i) {
+    var b = document.createElement('button')
+    b.textContent = s[1]
+    if (i === 0) b.classList.add('primary')
+    b.onclick = function () { selectSample(s[0], b) }
+    $('samples').appendChild(b)
+  })
+
+  $('run').onclick = async function () {
+    $('run').disabled = true
+    $('status').textContent = 'Decoding ' + selected + '...'
+    try {
+      var res = await fetch(selected)
+      var buf = await res.arrayBuffer()
+      var ctx = new (window.AudioContext || window.webkitAudioContext)()
+      var audio = await ctx.decodeAudioData(buf)
+      var sr = audio.sampleRate
+      var mono = audio.getChannelData(0)
+      var input = new Float32Array(mono.length)
+      input.set(mono)
+
+      $('status').textContent = 'Denoising ' + (input.length / sr).toFixed(2) + ' s at ' + sr + ' Hz...'
+      var t0 = performance.now()
+      var clean = await window.KapasDenoise.process(input, sr)
+      var ms = Math.round(performance.now() - t0)
+
+      $('before').src = URL.createObjectURL(wavBlob(input, sr))
+      var blob = wavBlob(clean, sr)
+      $('after').src = URL.createObjectURL(blob)
+      if (lastUrl) URL.revokeObjectURL(lastUrl)
+      lastUrl = URL.createObjectURL(blob)
+      $('download').disabled = false
+      $('download').onclick = function () {
+        var a = document.createElement('a')
+        a.href = lastUrl
+        a.download = 'denoised-' + selected.split('/').pop()
+        a.click()
+      }
+      setMetrics(input, clean, sr, ms)
+      $('status').textContent = 'Done. ' + ms + ' ms for ' + (input.length / sr).toFixed(2) + ' s (' + (input.length / sr / (ms / 1000)).toFixed(1) + 'x realtime).'
+      ctx.close()
+    } catch (err) {
+      $('status').textContent = 'Failed: ' + (err && err.message ? err.message : err)
+    } finally {
+      $('run').disabled = false
+    }
+  }
+
+  window.KapasDenoise.init().then(function () {
+    $('status').textContent = 'Denoiser ready. Pick a sample and press Run comparison.'
+    $('run').disabled = false
+  }).catch(function (err) {
+    $('status').textContent = 'Denoiser failed to load: ' + (err && err.message ? err.message : err)
+  })
+})()
+</script>
+</body>
+</html>

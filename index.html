@@ -1140,6 +1140,7 @@ setInterval(() => console.table({
 
       // Gapless streaming: raw PCM -> WebAudio scheduled buffer queue (not per-chunk <audio>).
       var lastPcmParts = [];
+      var DENOISE_ON = new URLSearchParams(location.search).get('denoise') !== '0';
       var kapasWorker = null;
       var kapasWorkerReady = null;
       var activeSources = [];
@@ -1593,7 +1594,7 @@ setInterval(() => console.table({
       // The 0.5 MB GTCRN denoiser loads in parallel so the first stream is already clean.
       window.addEventListener('load', function () {
         setTimeout(function () {
-          if (window.KapasDenoise) {
+          if (DENOISE_ON && window.KapasDenoise) {
             window.KapasDenoise.init().then(function () {
               window.__kapasStats = window.__kapasStats || {};
               window.__kapasStats.denoiseReadyMs = performance.now();
@@ -1742,7 +1743,7 @@ setInterval(() => console.table({
               sr = msg.sr || sr;
 
               // GTCRN cleans the streamed chunk before it reaches the speakers.
-              if (window.KapasDenoise && window.KapasDenoise.isReady && window.KapasDenoise.isReady()) {
+              if (DENOISE_ON && window.KapasDenoise && window.KapasDenoise.isReady && window.KapasDenoise.isReady()) {
                 try {
                   var clean = await window.KapasDenoise.process(pcm, sr);
                   if (clean && clean.length === pcm.length) pcm = clean;
