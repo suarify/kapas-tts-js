@@ -141,7 +141,8 @@
       for (var v of VARIANTS) {
         var res = await fetch('tests/options/' + s.dir + '/' + v.file)
         if (!res.ok) continue
-        var dec = await decode(await res.arrayBuffer())
+        var buf = await res.arrayBuffer()
+        var dec = await decode(buf.slice(0))
         if (!raw) raw = dec.pcm
         var clip = document.createElement('div')
         clip.className = 'clip'
@@ -151,7 +152,7 @@
         var au = document.createElement('audio')
         au.controls = true
         au.preload = 'none'
-        au.src = URL.createObjectURL(new Blob([await (await fetch('tests/options/' + s.dir + '/' + v.file)).arrayBuffer()], { type: 'audio/wav' }))
+        au.src = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }))
         clip.appendChild(au)
         root.appendChild(clip)
 
