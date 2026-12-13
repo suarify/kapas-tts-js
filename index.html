@@ -563,7 +563,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </span>
 
                 <span id="loading-detail" class="font-mono text-[10px] leading-relaxed text-on-surface-variant" data-design-text-token="mono-xs">
-                  snt_g2p.js + snt_g2p.wasm + snt_g2p.data · snt_voice.js + snt_voice.wasm · weights.q8h.bin · front/dec meta + golden
+                  snt_g2p.js + snt_g2p.wasm + snt_g2p.data · snt_voice.js + snt_voice.wasm · weights.q8h.bin · GTCRN denoise 0.5 MB
                 </span>
               </div>
               <div class="w-full max-w-xs h-3 rounded-full bg-surface border-[1.5px] border-outline overflow-hidden">
@@ -1062,7 +1062,7 @@ setInterval(() => console.table({
       function showModelLoading(pct) {
         if (!loadingOverlay || !loadingBar) return;
         loadingOverlay.classList.remove('hidden');
-        setLoadingDetail('snt_g2p + snt_voice WASM · weights.q8h.bin · front/dec meta + golden · no ONNX in browser');
+        setLoadingDetail('snt_g2p + snt_voice WASM · weights.q8h.bin · GTCRN denoise 0.5 MB');
         loadingBar.style.width = Math.max(8, Math.min(96, pct)) + '%';
         if (!loadingTimer) {
           loadingTimer = setInterval(function () {
@@ -1590,8 +1590,17 @@ setInterval(() => console.table({
         return out.buffer;
       }
       // Pre-warm Kapas once after page load; subsequent Jana Suara presses reuse the loaded model.
+      // The 0.5 MB GTCRN denoiser loads in parallel so the first stream is already clean.
       window.addEventListener('load', function () {
         setTimeout(function () {
+          if (window.KapasDenoise) {
+            window.KapasDenoise.init().then(function () {
+              window.__kapasStats = window.__kapasStats || {};
+              window.__kapasStats.denoiseReadyMs = performance.now();
+            }).catch(function (err) {
+              console.warn('GTCRN denoiser unavailable:', err && err.message ? err.message : err);
+            });
+          }
           initKapas().then(function (ok) {
             if (!ok) return;
             setVoiceLoading(false);
@@ -1606,7 +1615,7 @@ setInterval(() => console.table({
         if (kapasWorkerReady) return kapasWorkerReady;
         if (engineStatus) engineStatus.textContent = 'Memuatkan model Kapas...';
         showModelLoading(12);
-        setLoadingDetail('kapas-worker.js · snt_g2p + snt_voice WASM · weights.q8h.bin · front/dec meta + golden · no ONNX in browser');
+        setLoadingDetail('kapas-worker.js · snt_g2p + snt_voice WASM · weights.q8h.bin · GTCRN denoise 0.5 MB');
         try {
           kapasWorkerReady = new Promise(function (resolve, reject) {
             kapasWorker = new Worker('kapas-worker.js');
@@ -1683,7 +1692,7 @@ setInterval(() => console.table({
       var voiceRate = 1.0, wavUrl = null;
       async function doSpeak(text) {
         if (!text || !text.trim()) { if (engineStatus) engineStatus.textContent = 'Taip teks Melayu dulu'; return; }
-        showSpeechLoading('Menjana suara…', 'kapas-worker · snt_g2p + snt_voice WASM · weights.q8h.bin · no ONNX in browser');
+        showSpeechLoading('Menjana suara…', 'kapas-worker · snt_g2p + snt_voice WASM · GTCRN denoise (0.5 MB)');
         setVoiceLoading(true);
         await nextTick();
         var voiceOk = await initKapas();
@@ -1691,7 +1700,7 @@ setInterval(() => console.table({
         setVoiceLoading(false);
         window.__kapasStats.voiceReadyMs = performance.now();
         updatePerfStats();
-        showSpeechLoading('Menjana suara…', 'kapas-worker · snt_g2p + snt_voice WASM · weights.q8h.bin · no ONNX in browser');
+        showSpeechLoading('Menjana suara…', 'kapas-worker · snt_g2p + snt_voice WASM · GTCRN denoise (0.5 MB)');
         await nextTick();
 
         stopPlayback(true);
@@ -1725,22 +1734,22 @@ setInterval(() => console.table({
           await nextTick();
           var sr = streamSampleRate || 22050;
 
+          var handleChain = Promise.resolve();
           await new Promise(function (resolve, reject) {
-            kapasWorker.onmessage = function (e) {
-              var msg = e.data || {};
-              if (msg.token !== token) return;
-
-              if (msg.type === 'error') {
-                streamPending = Math.max(0, streamPending - 1);
-                hideSpeechLoading();
-                reject(new Error(msg.message || 'Kapas worker synthesis failed'));
-                return;
-              }
-              if (msg.type !== 'pcm') return;
-
+            async function handlePcmMessage(msg) {
               streamPending = Math.max(0, streamPending - 1);
               var pcm = shapeVoice(msg.pcm, msg.sr, style);
               sr = msg.sr || sr;
+
+              // GTCRN cleans the streamed chunk before it reaches the speakers.
+              if (window.KapasDenoise && window.KapasDenoise.isReady && window.KapasDenoise.isReady()) {
+                try {
+                  var clean = await window.KapasDenoise.process(pcm, sr);
+                  if (clean && clean.length === pcm.length) pcm = clean;
+                } catch (denoiseErr) {
+                  console.warn('GTCRN denoise skipped:', denoiseErr && denoiseErr.message ? denoiseErr.message : denoiseErr);
+                }
+              }
 
               lastPcmParts.push(pcm);
               streamSamples += pcm.length;
@@ -1766,6 +1775,7 @@ setInterval(() => console.table({
                 window.__kapasStats.streamUnderruns = streamUnderruns;
                 window.__kapasStats.bufferedAheadSeconds = scheduledAheadSeconds();
                 window.__kapasStats.totalSamples = streamSamples;
+                window.__kapasStats.denoised = !!(window.KapasDenoise && window.KapasDenoise.isReady && window.KapasDenoise.isReady());
                 if (rtfBadge) { var sp = rtfBadge.querySelector('span'); if (sp) sp.textContent = 'RTF: ' + (dur ? (wall / dur).toFixed(2) : '0.00') + 'x'; }
                 var combinedPcm = rebuildLastPcm(sr);
                 lastPcm = combinedPcm;
@@ -1773,6 +1783,24 @@ setInterval(() => console.table({
                 if (engineStatus) engineStatus.textContent = 'Sedia - ' + streamIds + ' fonem · ' + dur.toFixed(1) + 's · ' + streamMode + ' · gapless · WAV ready';
                 resolve();
               }
+            }
+
+            kapasWorker.onmessage = function (e) {
+              var msg = e.data || {};
+              if (msg.token !== token) return;
+
+              if (msg.type === 'error') {
+                streamPending = Math.max(0, streamPending - 1);
+                hideSpeechLoading();
+                reject(new Error(msg.message || 'Kapas worker synthesis failed'));
+                return;
+              }
+              if (msg.type !== 'pcm') return;
+
+              handleChain = handleChain.then(function () { return handlePcmMessage(msg); }).catch(function (err) {
+                hideSpeechLoading();
+                reject(err);
+              });
             };
 
             pumpStreamingChunks();
@@ -1916,4 +1944,5 @@ setInterval(() => console.table({
 </script>
 <script src="voice/snt_g2p.js?v=0.2.4"></script>
 <script src="voice/snt_voice.js?v=0.2.4"></script>
+<script src="voice/gtcrn.js?v=1"></script>
 </body></html>
