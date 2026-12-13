@@ -125,24 +125,60 @@
   }
 
   async function testDenoise() {
-    var sr = 22050, n = sr * 2
-    var pcm = new Float32Array(n)
-    for (var i = 0; i < n; i++) pcm[i] = 0.15 * Math.sin(2 * Math.PI * 220 * i / sr) + 0.02 * (Math.random() * 2 - 1)
+    // Use real speech here. A synthetic tone is treated as noise by a denoiser
+    // and is gated to near silence, which looks like a playback bug but is not.
+    var res = await fetch('samples/kamarul-01.wav')
+    if (!res.ok) res = await fetch('kamarul-01.wav')
+    if (!res.ok) { line('3. Denoised WAV', false, 'sample fetch failed: HTTP ' + res.status); results.push({ name: '3. Denoised', ok: false, error: 'HTTP ' + res.status }); return }
+
+    var ctx = new (window.AudioContext || window.webkitAudioContext)()
+    var audio = await ctx.decodeAudioData(await res.arrayBuffer())
+    var sr = audio.sampleRate
+    var pcm = new Float32Array(audio.getChannelData(0))
+    await ctx.close()
+
+    // Add mild noise so the denoiser has something to do, like the bench take.
+    var noise = new Float32Array(pcm.length)
+    for (var i = 0; i < pcm.length; i++) noise[i] = Math.random() * 2 - 1
+    var cleanRms = 0
+    for (var j = 0; j < pcm.length; j++) cleanRms += pcm[j] * pcm[j]
+    cleanRms = Math.sqrt(cleanRms / pcm.length)
+    var g = (cleanRms / Math.pow(10, 10 / 20)) / 0.577
+    for (var k = 0; k < pcm.length; k++) pcm[k] = Math.max(-1, Math.min(1, pcm[k] + noise[k] * g))
+
     var target = pcm
+    var ms = 0
     try {
       if (window.KapasDenoise && window.KapasDenoise.init) await window.KapasDenoise.init()
-      if (window.KapasDenoise && window.KapasDenoise.isReady()) target = await window.KapasDenoise.process(pcm, sr)
-      else line('3. Denoised WAV', false, 'denoiser not ready, testing the raw buffer instead')
+      if (window.KapasDenoise && window.KapasDenoise.isReady()) {
+        var t0 = performance.now()
+        target = await window.KapasDenoise.process(pcm, sr)
+        ms = Math.round(performance.now() - t0)
+      } else {
+        line('3. Denoised WAV', false, 'denoiser not ready, testing the noisy buffer instead')
+      }
     } catch (e) {
       line('3. Denoised WAV', false, 'process failed: ' + (e && e.message ? e.message : e))
     }
+
+    var inRms = 0, outRms = 0
+    for (var a = 0; a < pcm.length; a++) inRms += pcm[a] * pcm[a]
+    for (var b = 0; b < target.length; b++) outRms += target[b] * target[b]
+    inRms = Math.sqrt(inRms / pcm.length)
+    outRms = Math.sqrt(outRms / target.length)
+
     var url = URL.createObjectURL(wavBlob(target, sr))
     var el = document.createElement('audio')
     el.controls = true
     el.src = url
     keep.push(url)
     var p = await waitPlayable(el)
-    results.push(report('3. Denoised WAV', el, p))
+    var r = report('3. Denoised WAV (' + sr + ' Hz, ' + ms + ' ms)', el, p)
+    r.rmsIn = Number(inRms.toFixed(4))
+    r.rmsOut = Number(outRms.toFixed(4))
+    r.silent = outRms < 1e-4
+    results.push(r)
+    if (outRms < 1e-4) line('3b. Output level', false, 'denoised buffer is silent (rms ' + outRms.toFixed(6) + '), the model removed everything')
   }
 
   async function runAll() {
