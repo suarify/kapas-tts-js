@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-store">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python vs browser denoise - same input</title>
+<style>
+  :root { --ink:#111; --mute:#6b6b6b; --line:#e5e5e5; --ok:#15803d; }
+  body { margin:0; background:#fff; color:var(--ink); font:15px/1.55 Inter,-apple-system,"Segoe UI",Arial,sans-serif; }
+  header { padding:20px clamp(16px,5vw,48px); border-bottom:1px solid var(--line); }
+  main { max-width:900px; margin:0 auto; padding:24px clamp(16px,5vw,48px) 60px; }
+  h1 { font-size:30px; letter-spacing:-.04em; margin:0 0 8px; }
+  p { color:var(--mute); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px; }
+  @media (max-width:700px) { .grid { grid-template-columns:1fr; } }
+  .card { border:1px solid var(--line); border-radius:14px; padding:12px; }
+  .card h2 { font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--mute); margin:0 0 8px; }
+  audio { width:100%; height:42px; }
+  button { font:inherit; font-size:13px; font-weight:600; padding:9px 14px; border-radius:10px 0 10px 0; border:1px solid var(--ink); background:#fff; cursor:pointer; }
+  button.primary { background:var(--ink); color:#fff; }
+  .status { font-size:12px; color:var(--mute); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  table { width:100%; border-collapse:collapse; font-size:12px; margin-top:18px; }
+  th,td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+  th { font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--mute); }
+</style>
+</head>
+<body>
+<header><b>SpeechEnhance</b> <span style="color:#6b6b6b">python vs browser</span></header>
+<main>
+  <h1>Same noisy file, two implementations</h1>
+  <p>One noisy Kapas clip. The Python player is pre-rendered offline with the same GTCRN model at 16 kHz. The browser player is computed live in this page. If the two sound the same, the port is faithful; if Python sounds better, the difference is in the JavaScript.</p>
+
+  <button class="primary" id="run">Denoise in the browser</button>
+  <p class="status" id="status">Loading...</p>
+
+  <div class="grid">
+    <div class="card"><h2>Clean reference</h2><audio id="clean" controls preload="none"></audio></div>
+    <div class="card"><h2>Noisy input</h2><audio id="noisy" controls preload="none"></audio></div>
+    <div class="card"><h2>Python GTCRN</h2><audio id="py" controls preload="none"></audio></div>
+    <div class="card"><h2>Browser GTCRN</h2><audio id="js" controls preload="none"></audio></div>
+  </div>
+
+  <table>
+    <thead><tr><th>Clip</th><th>RMS</th><th>Floor</th><th>Speech to floor</th><th>Residual vs clean</th><th>Duration</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+
+<script src="voice/gtcrn.js?v=2"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id) }
+  var cleanUrl = 'samples/kamarul-01.wav'
+
+  function rms(a) {
+    var s = 0
+    for (var i = 0; i < a.length; i++) s += a[i] * a[i]
+    return Math.sqrt(s / Math.max(1, a.length))
+  }
+
+  async function pick(path) {
+    var r = await fetch(path)
+    if (!r.ok) r = await fetch(path.split('/').pop())
+    return r
+  }
+
+  function wavBlob(pcm, sr) {
+    var b = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(b)
+    function s(off, t) { for (var i = 0; i < t.length; i++) v.setUint8(off + i, t.charCodeAt(i)) }
+    s(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); s(8, 'WAVE'); s(12, 'fmt ')
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true)
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true)
+    v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, pcm.length * 2, true)
+    for (var i = 0; i < pcm.length; i++) {
+      var q = Math.max(-1, Math.min(1, pcm[i]))
+      v.setInt16(44 + i * 2, q < 0 ? q * 0x8000 : q * 0x7fff, true)
+    }
+    return new Blob([b], { type: 'audio/wav' })
+  }
+
+  function floorOf(a) {
+    var frame = 2048, levels = []
+    for (var i = 0; i + frame <= a.length; i += frame) {
+      var s = 0
+      for (var k = i; k < i + frame; k++) s += a[k] * a[k]
+      levels.push(Math.sqrt(s / frame))
+    }
+    levels.sort(function (x, y) { return x - y })
+    return levels.length ? levels[Math.floor(levels.length * 0.1)] : 1e-9
+  }
+
+  function residual(a, clean) {
+    var n = Math.min(a.length, clean.length), s = 0
+    for (var i = 0; i < n; i++) {
+      var d = a[i] - clean[i]
+      s += d * d
+    }
+    return Math.sqrt(s / n)
+  }
+
+  function addRow(name, pcm, clean, sr) {
+    var r = rms(pcm)
+    var fl = floorOf(pcm)
+    var res = residual(pcm, clean)
+    var tr = document.createElement('tr')
+    tr.innerHTML = '<td>' + name + '</td>'
+      + '<td class="num">' + (r > 0 ? (20 * Math.log10(r)).toFixed(1) + ' dB' : '-inf') + '</td>'
+      + '<td class="num">' + (fl > 0 ? (20 * Math.log10(fl)).toFixed(1) + ' dB' : '-inf') + '</td>'
+      + '<td class="num">' + (r > 0 ? (20 * Math.log10(r / fl)).toFixed(1) + ' dB' : '-') + '</td>'
+      + '<td class="num">' + (pcm === clean ? 'reference' : (res > 0 ? (20 * Math.log10(res)).toFixed(1) + ' dB' : '-inf')) + '</td>'
+      + '<td class="num">' + (pcm.length / sr).toFixed(2) + ' s</td>'
+    $('rows').appendChild(tr)
+  }
+
+  var decoded = {}
+
+  async function load(path, id) {
+    var res = await pick(path)
+    if (!res.ok) throw new Error(path + ' HTTP ' + res.status)
+    var buf = await res.arrayBuffer()
+    var ctx = decoded.ctx || (decoded.ctx = new (window.AudioContext || window.webkitAudioContext)())
+    var audio = await ctx.decodeAudioData(buf)
+    var pcm = new Float32Array(audio.getChannelData(0))
+    $('rows').innerHTML = ''
+    return { pcm: pcm, sr: audio.sampleRate }
+  }
+
+  async function start() {
+    try {
+      $('status').textContent = 'Loading clean, noisy and python clips...'
+      var clean = await load(cleanUrl, 'clean')
+      $('clean').src = URL.createObjectURL(wavBlob(clean.pcm, clean.sr))
+
+      var noisy = await load('tests/kamarul-noisy.wav', 'noisy')
+      $('noisy').src = URL.createObjectURL(wavBlob(noisy.pcm, noisy.sr))
+
+      var py = await load('tests/kamarul-py-denoised.wav', 'py')
+      $('py').src = URL.createObjectURL(wavBlob(py.pcm, py.sr))
+
+      $('rows').innerHTML = ''
+      addRow('Clean', clean.pcm, clean.pcm, clean.sr)
+      addRow('Noisy', noisy.pcm, clean.pcm, noisy.sr)
+      addRow('Python GTCRN', py.pcm, clean.pcm, py.sr)
+
+      $('status').textContent = 'Denoising in the browser...'
+      await window.KapasDenoise.init()
+      var t0 = performance.now()
+      var js = await window.KapasDenoise.process(noisy.pcm, noisy.sr)
+      var ms = Math.round(performance.now() - t0)
+      $('js').src = URL.createObjectURL(wavBlob(js, noisy.sr))
+      addRow('Browser GTCRN (' + ms + ' ms)', js, clean.pcm, noisy.sr)
+      $('status').textContent = 'Ready. Play the last two and compare.'
+      console.info('[compare]', { sr: noisy.sr, ms: ms, rmsNoisy: rms(noisy.pcm), rmsPy: rms(py.pcm), rmsJs: rms(js) })
+    } catch (err) {
+      $('status').textContent = 'Failed: ' + (err && err.message ? err.message : err)
+      console.error('[compare] failed', err)
+    }
+  }
+
+  $('run').onclick = start
+  start()
+})()
+</script>
+</body>
+</html>

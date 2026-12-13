@@ -23,6 +23,12 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
+    def end_headers(self):
+        # Local testing: always serve fresh files so a cached page cannot hide
+        # a fix, and so audio-test.html is never a stale build.
+        self.send_header("Cache-Control", "no-store, max-age=0")
+        super().end_headers()
+
     def log_message(self, fmt, *args):  # quieter, one line per request
         print("  " + (fmt % args))
 
