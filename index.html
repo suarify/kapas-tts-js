@@ -700,7 +700,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h2 id="denoiser-heading" class="font-headline text-title-md text-on-surface">Denoiser - DPDFNet2 10 MB</h2>
             <span class="font-mono text-mono-sm text-on-surface-variant">server side, 48 kHz</span>
           </div>
-          <p class="text-sm text-on-surface-variant leading-relaxed">Best denoiser under 100 MB from our bench. It runs on our server because the browser export needs a stateful graph we have not ported safely. Your audio is uploaded for this step only, and nothing else is stored.</p>
+          <p class="text-sm text-on-surface-variant leading-relaxed">Two options from our bench. <b>Denoise</b> is DPDFNet2, 10 MB, the best sub-100 MB filter: it cleans pauses and keeps the voice dark. <b>Restore</b> is VoiceFixer, 246 MB, which resynthesises the take, lifts the top end and is the clearest result we measured. Both run on our server; audio is uploaded for that step only and not stored.</p>
           <div class="flex flex-wrap items-center gap-sm">
             <button id="dn-use-take" type="button" class="inline-flex items-center justify-center gap-xs rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline px-md py-xs tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:bg-terracotta-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">graphic_eq</span>
@@ -713,7 +713,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </label>
             <button id="dn-run" type="button" disabled class="inline-flex items-center justify-center gap-xs rounded-full bg-terracotta-cta text-on-cta border-[1.5px] border-outline px-md py-xs tactile-shadow-sm tactile-press transition-transform duration-press ease-press disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_fix_high</span>
-              <span class="font-mono text-mono-sm">Denoise</span>
+              <span class="font-mono text-mono-sm">Denoise (DPDF)</span>
+            </button>
+            <button id="dn-restore" type="button" disabled class="inline-flex items-center justify-center gap-xs rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline px-md py-xs tactile-shadow-sm tactile-press transition-transform duration-press ease-press disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">graphic_eq</span>
+              <span class="font-mono text-mono-sm">Restore (VoiceFixer)</span>
             </button>
           </div>
           <p id="dn-status" class="font-mono text-mono-xs text-on-surface-variant">Pick the finished take or a file, then press Denoise.</p>
@@ -1872,6 +1876,7 @@ setInterval(() => console.table({
         var useBtn = document.getElementById('dn-use-take');
         var fileInput = document.getElementById('dn-file');
         var runBtn = document.getElementById('dn-run');
+        var restoreBtn = document.getElementById('dn-restore');
         var statusEl = document.getElementById('dn-status');
         var beforeEl = document.getElementById('dn-before');
         var afterEl = document.getElementById('dn-after');
@@ -1884,6 +1889,7 @@ setInterval(() => console.table({
           beforeEl.src = URL.createObjectURL(wavBlob(pcm, sr));
           afterEl.removeAttribute('src');
           runBtn.disabled = false;
+          if (restoreBtn) restoreBtn.disabled = false;
           statusEl.textContent = label + ' loaded, ' + (pcm.length / sr).toFixed(2) + ' s at ' + sr + ' Hz. Press Denoise.';
         }
 
@@ -1907,28 +1913,33 @@ setInterval(() => console.table({
           }
         });
 
-        runBtn.addEventListener('click', async function () {
+        async function run(path, name, btn) {
           if (!source) return;
           runBtn.disabled = true;
-          statusEl.textContent = 'Uploading and denoising with DPDFNet2...';
+          if (restoreBtn) restoreBtn.disabled = true;
+          statusEl.textContent = 'Uploading and running ' + name + '...';
           var t0 = performance.now();
           try {
             var body = wavBlob(source.pcm, source.sr);
-            var res = await fetch('https://speech-enhance.suarify.my/api/denoise', {
+            var res = await fetch('https://speech-enhance.suarify.my' + path, {
               method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: body,
             });
             if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text()).slice(0, 120));
             var out = await res.blob();
             var ms = Math.round(performance.now() - t0);
             afterEl.src = URL.createObjectURL(out);
-            statusEl.textContent = 'Done in ' + ms + ' ms. Play Before and After above.';
-            console.info('[denoiser]', source.label, '->', Math.round(out.size / 1024) + ' kB in ' + ms + ' ms');
+            statusEl.textContent = name + ' done in ' + ms + ' ms. Play Before and After above.';
+            console.info('[denoiser]', path, source.label, '->', Math.round(out.size / 1024) + ' kB in ' + ms + ' ms');
           } catch (err) {
-            statusEl.textContent = 'Denoise failed: ' + (err && err.message ? err.message : err);
+            statusEl.textContent = name + ' failed: ' + (err && err.message ? err.message : err);
           } finally {
             runBtn.disabled = false;
+            if (restoreBtn) restoreBtn.disabled = false;
           }
-        });
+        }
+
+        runBtn.addEventListener('click', function () { run('/api/denoise', 'DPDFNet2 denoise', runBtn); });
+        if (restoreBtn) restoreBtn.addEventListener('click', function () { run('/api/restore', 'VoiceFixer restore', restoreBtn); });
       })();
 
       if (generateBtn) generateBtn.addEventListener('click', function () {
