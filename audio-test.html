@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio playback self-test</title>
+<style>
+  :root { --ink:#111; --mute:#6b6b6b; --line:#e5e5e5; --ok:#15803d; --bad:#b91c1c; }
+  body { margin:0; background:#fff; color:var(--ink); font:15px/1.55 Inter,-apple-system,"Segoe UI",Arial,sans-serif; }
+  header { padding:20px clamp(16px,5vw,48px); border-bottom:1px solid var(--line); }
+  main { max-width:820px; margin:0 auto; padding:24px clamp(16px,5vw,48px) 60px; }
+  h1 { font-size:30px; letter-spacing:-.04em; margin:0 0 8px; }
+  p { color:var(--mute); }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+  button { font:inherit; font-size:13px; font-weight:600; padding:9px 14px; border-radius:10px 0 10px 0; border:1px solid var(--ink); background:#fff; cursor:pointer; }
+  button.primary { background:var(--ink); color:#fff; }
+  .result { border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:0 0 10px; font-size:13px; }
+  .result b { display:block; margin-bottom:4px; }
+  .ok { color:var(--ok); }
+  .bad { color:var(--bad); }
+  code { background:#f2f2f2; padding:1px 5px; border-radius:4px; font-size:12px; }
+  audio { width:100%; margin-top:10px; }
+  pre { background:#fafafa; border:1px solid var(--line); border-radius:10px; padding:10px; font-size:12px; overflow:auto; }
+</style>
+</head>
+<body>
+<header><b>SpeechEnhance</b> <span style="color:#6b6b6b">audio self-test</span></header>
+<main>
+  <h1>Can this browser play the audio we generate?</h1>
+  <p>Three independent checks. If the first fails, the problem is the browser or the output device, not the model. If the first works and the second fails, it is the file fetch. If the third fails, it is the WAV we build.</p>
+
+  <div class="row">
+    <button class="primary" id="t1">1. Test tone (generated WAV)</button>
+    <button id="t2">2. Sample file (kamarul-01.wav)</button>
+    <button id="t3">3. Denoised WAV</button>
+    <button id="all">Run all three</button>
+  </div>
+
+  <div id="out"></div>
+  <pre id="dump">No run yet.</pre>
+</main>
+
+<script src="voice/gtcrn.js?v=1"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id) }
+
+  function wavBlob(pcm, sr) {
+    var b = new ArrayBuffer(44 + pcm.length * 2)
+    var v = new DataView(b)
+    function s(off, text) { for (var i = 0; i < text.length; i++) v.setUint8(off + i, text.charCodeAt(i)) }
+    s(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); s(8, 'WAVE'); s(12, 'fmt ')
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true)
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true)
+    v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, pcm.length * 2, true)
+    for (var i = 0; i < pcm.length; i++) {
+      var q = Math.max(-1, Math.min(1, pcm[i]))
+      v.setInt16(44 + i * 2, q < 0 ? q * 0x8000 : q * 0x7fff, true)
+    }
+    return new Blob([b], { type: 'audio/wav' })
+  }
+
+  function errName(code) {
+    return ({ 1: 'MEDIA_ERR_ABORTED', 2: 'MEDIA_ERR_NETWORK', 3: 'MEDIA_ERR_DECODE', 4: 'MEDIA_ERR_SRC_NOT_SUPPORTED' })[code] || ('code ' + code)
+  }
+
+  function line(title, ok, detail, element) {
+    var div = document.createElement('div')
+    div.className = 'result'
+    div.innerHTML = '<b>' + title + ' <span class="' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'OK' : 'FAILED') + '</span></b>' + detail
+    $('out').appendChild(div)
+    if (element) div.appendChild(element)
+    return div
+  }
+
+  function waitPlayable(el, timeoutMs) {
+    return new Promise(function (resolve) {
+      var done = false
+      function finish(v) { if (!done) { done = true; resolve(v) } }
+      el.addEventListener('canplay', function () { finish({ ok: true }) }, { once: true })
+      el.addEventListener('error', function () { finish({ ok: false, code: el.error && el.error.code, message: el.error && el.error.message }) }, { once: true })
+      setTimeout(function () { finish({ ok: false, timeout: true, ready: el.readyState }) }, timeoutMs || 6000)
+      try { el.load() } catch (e) {}
+    })
+  }
+
+  function report(name, el, res) {
+    var ok = res.ok || (el.duration > 0 && el.readyState >= 2)
+    var detail = 'duration ' + (isFinite(el.duration) ? el.duration.toFixed(2) + ' s' : 'unknown') +
+      ', readyState ' + el.readyState +
+      (el.error ? ', error ' + errName(el.error.code) + (el.error.message ? ' (' + el.error.message + ')' : '') : '') +
+      (res.timeout ? ', timed out waiting for canplay' : '')
+    line(name, ok, detail, el)
+    return { name: name, ok: ok, duration: el.duration, ready: el.readyState, error: el.error ? errName(el.error.code) : null }
+  }
+
+  var results = []
+  var keep = []
+
+  async function testTone() {
+    var sr = 22050, n = sr
+    var pcm = new Float32Array(n)
+    for (var i = 0; i < n; i++) pcm[i] = 0.25 * Math.sin(2 * Math.PI * 440 * i / sr)
+    var url = URL.createObjectURL(wavBlob(pcm, sr))
+    var el = document.createElement('audio')
+    el.controls = true
+    el.src = url
+    keep.push(url)
+    var res = await waitPlayable(el)
+    results.push(report('1. Generated WAV tone', el, res))
+  }
+
+  async function testSample() {
+    var res = await fetch('samples/kamarul-01.wav')
+    if (!res.ok) res = await fetch('kamarul-01.wav')
+    if (!res.ok) { line('2. Sample file', false, 'fetch failed: HTTP ' + res.status); results.push({ name: '2. Sample', ok: false, error: 'HTTP ' + res.status }); return }
+    var blob = await res.blob()
+    var url = URL.createObjectURL(blob)
+    var el = document.createElement('audio')
+    el.controls = true
+    el.src = url
+    keep.push(url)
+    var p = await waitPlayable(el)
+    results.push(report('2. Sample file ' + Math.round(blob.size / 1024) + ' kB', el, p))
+  }
+
+  async function testDenoise() {
+    var sr = 22050, n = sr * 2
+    var pcm = new Float32Array(n)
+    for (var i = 0; i < n; i++) pcm[i] = 0.15 * Math.sin(2 * Math.PI * 220 * i / sr) + 0.02 * (Math.random() * 2 - 1)
+    var target = pcm
+    try {
+      if (window.KapasDenoise && window.KapasDenoise.isReady()) target = await window.KapasDenoise.process(pcm, sr)
+      else line('3. Denoised WAV', false, 'denoiser not ready, testing the raw buffer instead')
+    } catch (e) {
+      line('3. Denoised WAV', false, 'process failed: ' + (e && e.message ? e.message : e))
+    }
+    var url = URL.createObjectURL(wavBlob(target, sr))
+    var el = document.createElement('audio')
+    el.controls = true
+    el.src = url
+    keep.push(url)
+    var p = await waitPlayable(el)
+    results.push(report('3. Denoised WAV', el, p))
+  }
+
+  async function runAll() {
+    $('out').innerHTML = ''
+    results = []
+    await testTone()
+    await testSample()
+    await testDenoise()
+    $('dump').textContent = JSON.stringify({
+      ua: navigator.userAgent,
+      secure: window.isSecureContext,
+      audioCtx: typeof AudioContext !== 'undefined',
+      results: results,
+      denoiseReady: !!(window.KapasDenoise && window.KapasDenoise.isReady && window.KapasDenoise.isReady())
+    }, null, 2)
+  }
+
+  $('t1').onclick = testTone
+  $('t2').onclick = testSample
+  $('t3').onclick = testDenoise
+  $('all').onclick = runAll
+
+  console.info('[audio-test] ready')
+})()
+</script>
+</body>
+</html>
