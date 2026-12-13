@@ -38,7 +38,7 @@
   <div id="sections"></div>
 
   <p class="hint">
-    Reading the numbers: DPDFNet2 (10 MB) takes the noise floor from about -65 dB to about -104 dB while keeping RMS and centroid, which is the only dramatic change here. GTCRN (0.5 MB) is quieter and slightly darker. ModVC (26 MB) and Resemble (40 MB) barely move the floor, and Resemble adds brightness, not clarity. The 7.5 kHz low-pass changes almost nothing because there is almost no energy above 6 kHz to remove.
+    Reading the numbers: VoiceFixer (246 MB, rendered offline) resynthesises the voice, lifts the centroid and is the clearest of the set. DPDFNet2 (10 MB) takes the noise floor from about -65 dB to about -100 dB while keeping RMS and centroid; it is the best result that still fits under 100 MB. GTCRN (0.5 MB) is quieter and slightly darker. ModVC (26 MB) and Resemble (40 MB) barely move the floor, and Resemble adds brightness, not clarity. The 7.5 kHz low-pass changes almost nothing because there is almost no energy above 6 kHz to remove.
   </p>
 </main>
 
@@ -50,8 +50,9 @@
   ]
   var VARIANTS = [
     { file: 'raw.wav', label: 'Raw (before)', tag: 'raw' },
-    { file: 'gtcrn-0.5mb.wav', label: 'GTCRN 0.5 MB' },
+    { file: 'voicefixer-246mb.wav', label: 'VoiceFixer 246 MB', tag: 'best' },
     { file: 'dpdfnet2-10mb.wav', label: 'DPDFNet2 10 MB', tag: 'best' },
+    { file: 'gtcrn-0.5mb.wav', label: 'GTCRN 0.5 MB' },
     { file: 'modvc-26mb.wav', label: 'ModVC 26 MB' },
     { file: 'resemble-40mb.wav', label: 'Resemble 40 MB' },
     { file: 'lowpass-7.5k.wav', label: 'Low-pass 7.5 kHz' }
