@@ -1,7 +1,25 @@
 @echo off
+setlocal
 cd /d "%~dp0"
-echo SpeechEnhance denoiser test server
-echo   A/B page : http://127.0.0.1:8160/denoise-test.html
-echo   TTS page : http://127.0.0.1:8160/index.html
-echo Press Ctrl+C to stop.
-python -m http.server 8160
+echo.
+echo Starting the Kapas local server...
+echo.
+
+set "PY="
+where python >nul 2>nul && set "PY=python"
+if not defined PY where py >nul 2>nul && set "PY=py -3"
+
+if not defined PY (
+  echo Python was not found on PATH.
+  echo Install it from https://www.python.org/downloads/ and tick "Add python.exe to PATH".
+  echo.
+  pause
+  exit /b 1
+)
+
+%PY% serve.py
+if errorlevel 1 (
+  echo.
+  echo The server stopped with an error. The message above explains why.
+  pause
+)
