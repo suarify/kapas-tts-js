@@ -130,6 +130,7 @@
     for (var i = 0; i < n; i++) pcm[i] = 0.15 * Math.sin(2 * Math.PI * 220 * i / sr) + 0.02 * (Math.random() * 2 - 1)
     var target = pcm
     try {
+      if (window.KapasDenoise && window.KapasDenoise.init) await window.KapasDenoise.init()
       if (window.KapasDenoise && window.KapasDenoise.isReady()) target = await window.KapasDenoise.process(pcm, sr)
       else line('3. Denoised WAV', false, 'denoiser not ready, testing the raw buffer instead')
     } catch (e) {
