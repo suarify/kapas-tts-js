@@ -81,11 +81,19 @@
 <script>
 (function () {
   var SAMPLES = [
-    ['samples/kamarul-01.wav', 'Kamarul 01'],
-    ['samples/kamarul-02.wav', 'Kamarul 02'],
-    ['samples/katijah-01.wav', 'Katijah 01'],
-    ['samples/katijah-02.wav', 'Katijah 02']
+    ['kamarul-01.wav', 'Kamarul 01'],
+    ['kamarul-02.wav', 'Kamarul 02'],
+    ['katijah-01.wav', 'Katijah 01'],
+    ['katijah-02.wav', 'Katijah 02']
   ]
+
+  // The repo keeps samples in samples/, the Hugging Face Space keeps them at the
+  // root, so resolve whichever exists.
+  async function fetchSample(name) {
+    var res = await fetch('samples/' + name)
+    if (res.ok) return res
+    return fetch(name)
+  }
   var $ = function (id) { return document.getElementById(id) }
   var selected = SAMPLES[0][0]
   var lastUrl = null
@@ -220,7 +228,8 @@
     $('run').disabled = true
     $('status').textContent = 'Decoding ' + selected + '...'
     try {
-      var res = await fetch(selected)
+      var res = await fetchSample(selected)
+      if (!res.ok) throw new Error('sample not found: ' + selected)
       var buf = await res.arrayBuffer()
       var ctx = new (window.AudioContext || window.webkitAudioContext)()
       var audio = await ctx.decodeAudioData(buf)
@@ -243,7 +252,7 @@
       $('download').onclick = function () {
         var a = document.createElement('a')
         a.href = lastUrl
-        a.download = 'denoised-' + selected.split('/').pop()
+        a.download = 'denoised-' + selected
         a.click()
       }
       setMetrics(input, clean, sr, ms)
