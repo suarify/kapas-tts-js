@@ -698,9 +698,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section id="denoiser-box" class="rounded-lg bg-surface-container border-[1.5px] border-outline tactile-shadow p-lg flex flex-col gap-md" aria-labelledby="denoiser-heading">
           <div class="flex flex-wrap items-baseline justify-between gap-sm">
             <h2 id="denoiser-heading" class="font-headline text-title-md text-on-surface">Denoiser - DPDFNet2 10 MB</h2>
-            <span class="font-mono text-mono-sm text-on-surface-variant">server side, 48 kHz</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant">offline, 48 kHz</span>
           </div>
-          <p class="text-sm text-on-surface-variant leading-relaxed">Two options from our bench. <b>Denoise</b> is DPDFNet2, 10 MB, the best sub-100 MB filter: it cleans pauses and keeps the voice dark. <b>Restore</b> is VoiceFixer, 246 MB, which resynthesises the take, lifts the top end and is the clearest result we measured. Both run on our server; audio is uploaded for that step only and not stored.</p>
+          <p class="text-sm text-on-surface-variant leading-relaxed">Two options from our bench, both fully offline. <b>ModVC</b> is 26 MB and denoises in the browser. <b>VoiceFixer</b> is 246 MB and resynthesises the take, which is the clearest result we measured. The first download is cached, so later runs are instant. Nothing is uploaded.</p>
           <div class="flex flex-wrap items-center gap-sm">
             <button id="dn-use-take" type="button" class="inline-flex items-center justify-center gap-xs rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline px-md py-xs tactile-shadow-sm tactile-press transition-transform duration-press ease-press hover:bg-terracotta-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">graphic_eq</span>
@@ -713,11 +713,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </label>
             <button id="dn-run" type="button" disabled class="inline-flex items-center justify-center gap-xs rounded-full bg-terracotta-cta text-on-cta border-[1.5px] border-outline px-md py-xs tactile-shadow-sm tactile-press transition-transform duration-press ease-press disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_fix_high</span>
-              <span class="font-mono text-mono-sm">Denoise (DPDF)</span>
+              <span class="font-mono text-mono-sm">ModVC denoise offline (26 MB)</span>
             </button>
             <button id="dn-restore" type="button" disabled class="inline-flex items-center justify-center gap-xs rounded-full bg-surface-container text-on-surface border-[1.5px] border-outline px-md py-xs tactile-shadow-sm tactile-press transition-transform duration-press ease-press disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">graphic_eq</span>
-              <span class="font-mono text-mono-sm">Restore (VoiceFixer)</span>
+              <span class="font-mono text-mono-sm">VoiceFixer offline (246 MB)</span>
             </button>
           </div>
           <p id="dn-status" class="font-mono text-mono-xs text-on-surface-variant">Pick the finished take or a file, then press Denoise.</p>
@@ -1913,33 +1913,52 @@ setInterval(() => console.table({
           }
         });
 
-        async function run(path, name, btn) {
+        async function run(kind, name) {
           if (!source) return;
           runBtn.disabled = true;
           if (restoreBtn) restoreBtn.disabled = true;
-          statusEl.textContent = 'Uploading and running ' + name + '...';
+          statusEl.textContent = 'Loading ' + name + ' (first load can take a while)...';
           var t0 = performance.now();
           try {
-            var body = wavBlob(source.pcm, source.sr);
-            var res = await fetch('https://speech-enhance.suarify.my' + path, {
-              method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: body,
-            });
-            if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text()).slice(0, 120));
-            var out = await res.blob();
+            var y;
+            if (kind === 'modvc') {
+              var m = await import('./voice/vf/denoise-offline.mjs');
+              y = await m.denoiseOffline(source.pcm, source.sr);
+            } else {
+              var vf = await import('./voice/vf/browser.mjs');
+              var rs = await import('./voice/vf/resample.mjs');
+              await vf.prepareEnhance({
+                onPhase: function (p) { statusEl.textContent = p; },
+                onProgress: function (done, total) {
+                  if (total > 0) statusEl.textContent = 'Loading model ' + Math.round(done / total * 100) + '%';
+                },
+              });
+              var x48 = source.sr === 48000 ? source.pcm
+                : rs.resampleAt(source.pcm, source.sr, 48000, 0, Math.round(source.pcm.length * 48000 / source.sr));
+              var wide = await vf.enhance(x48);
+              y = source.sr === 48000 ? wide
+                : rs.resampleAt(wide, 48000, source.sr, 0, Math.round(wide.length * source.sr / 48000));
+              if (y.length !== source.pcm.length) {
+                var fit = new Float32Array(source.pcm.length);
+                fit.set(y.subarray(0, Math.min(y.length, fit.length)));
+                y = fit;
+              }
+            }
             var ms = Math.round(performance.now() - t0);
-            afterEl.src = URL.createObjectURL(out);
+            afterEl.src = URL.createObjectURL(wavBlob(y, source.sr));
             statusEl.textContent = name + ' done in ' + ms + ' ms. Play Before and After above.';
-            console.info('[denoiser]', path, source.label, '->', Math.round(out.size / 1024) + ' kB in ' + ms + ' ms');
+            console.info('[denoiser]', kind, source.label, 'in', ms + ' ms');
           } catch (err) {
             statusEl.textContent = name + ' failed: ' + (err && err.message ? err.message : err);
+            console.error('[denoiser]', err);
           } finally {
             runBtn.disabled = false;
             if (restoreBtn) restoreBtn.disabled = false;
           }
         }
 
-        runBtn.addEventListener('click', function () { run('/api/denoise', 'DPDFNet2 denoise', runBtn); });
-        if (restoreBtn) restoreBtn.addEventListener('click', function () { run('/api/restore', 'VoiceFixer restore', restoreBtn); });
+        runBtn.addEventListener('click', function () { run('modvc', 'ModVC denoise'); });
+        if (restoreBtn) restoreBtn.addEventListener('click', function () { run('voicefixer', 'VoiceFixer'); });
       })();
 
       if (generateBtn) generateBtn.addEventListener('click', function () {
