@@ -128,3 +128,71 @@ export function modvcOutput(data, mask, frames, length) {
   }
   return out
 }
+
+
+/* Bluestein FFT for non power-of-two sizes (DPDFNet uses 960). */
+var chirpCache = {}
+function bluestein(re, im, inverse) {
+  var n = re.length
+  var m = 1
+  while (m < 2 * n - 1) m <<= 1
+  var cache = chirpCache[n]
+  if (!cache) {
+    var wr = new Float64Array(n)
+    var wi = new Float64Array(n)
+    for (var k = 0; k < n; k++) {
+      var a = -Math.PI * k * k / n
+      wr[k] = Math.cos(a)
+      wi[k] = Math.sin(a)
+    }
+    var b = new Float64Array(m)
+    var bi = new Float64Array(m)
+    b[0] = 1
+    for (var j = 1; j < n; j++) {
+      b[j] = wr[j]
+      bi[j] = -wi[j]
+      b[m - j] = wr[j]
+      bi[m - j] = -wi[j]
+    }
+    cache = { wr: wr, wi: wi, b: b, bi: bi }
+    chirpCache[n] = cache
+  }
+  var ar = new Float64Array(m)
+  var ai = new Float64Array(m)
+  for (var t = 0; t < n; t++) {
+    ar[t] = re[t] * cache.wr[t] - im[t] * cache.wi[t]
+    ai[t] = re[t] * cache.wi[t] + im[t] * cache.wr[t]
+  }
+  fft(ar, ai)
+  fft(cache.b.slice(), cache.bi.slice()) // keep the cached B intact below
+  var br = new Float64Array(m)
+  var bimag = new Float64Array(m)
+  br.set(cache.b); bimag.set(cache.bi)
+  fft(br, bimag)
+  for (var q = 0; q < m; q++) {
+    var xr = ar[q], xi = ai[q]
+    ar[q] = xr * br[q] - xi * bimag[q]
+    ai[q] = xr * bimag[q] + xi * br[q]
+  }
+  ifft(ar, ai)
+  for (var u = 0; u < n; u++) {
+    re[u] = ar[u] * cache.wr[u] - ai[u] * cache.wi[u]
+    im[u] = ar[u] * cache.wi[u] + ai[u] * cache.wr[u]
+  }
+  if (inverse) {
+    for (var v = 0; v < n; v++) { re[v] /= n; im[v] = -im[v] / n }
+  }
+}
+
+export function fftAny(re, im) {
+  if ((re.length & (re.length - 1)) === 0) { fft(re, im); return }
+  bluestein(re, im, false)
+}
+
+export function ifftAny(re, im) {
+  if ((re.length & (re.length - 1)) === 0) { ifft(re, im); return }
+  for (var i = 0; i < re.length; i++) im[i] = -im[i]
+  bluestein(re, im, false)
+  var n = re.length
+  for (var j = 0; j < n; j++) { re[j] /= n; im[j] = -im[j] / n }
+}
