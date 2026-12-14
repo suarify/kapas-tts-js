@@ -391,7 +391,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 .kapas-info-close { border:1.5px solid #1E1D1B; border-radius:999px; background:#fff; padding:4px 10px; cursor:pointer; }
 .kapas-info-list { margin:14px 0 0; padding-left:20px; line-height:1.5; font-size:14px; }
 .kapas-info-list li { margin:8px 0; }
-  </style>
+    /* Faint analogue radio scanlines and a slow sweep, decorative only. */
+  .radio-lines { position:fixed; inset:0; pointer-events:none; z-index:9999;
+    background:repeating-linear-gradient(to bottom, rgba(17,17,17,.032) 0 1px, transparent 1px 4px); }
+  .radio-lines::after { content:""; position:absolute; left:0; right:0; height:90px;
+    background:linear-gradient(to bottom, transparent, rgba(17,17,17,.055), transparent);
+    animation:radioSweep 11s linear infinite; }
+  @keyframes radioSweep { from { top:-110px; } to { top:100%; } }
+  @media (prefers-reduced-motion: reduce) { .radio-lines::after { display:none; } }
+</style>
 </head>
 
   <div id="speech-loading" class="speech-loading hidden" role="status" aria-live="polite" aria-label="Loading Kapas voice">
@@ -403,6 +411,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-terracotta-tint selection:text-on-surface">
+<div class="radio-lines" aria-hidden="true"></div>
   <div id="i18n-data" class="sr-only" aria-hidden="true">
     <span id="i18n-en-title">Kapas TTS by Suarify - Offline Bahasa Melayu Edge TTS</span>
     <span id="i18n-bm-title">Kapas TTS oleh Suarify - TTS Bahasa Melayu luar talian untuk peranti tepi</span>
